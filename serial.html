@@ -1,428 +1,2039 @@
-<!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07100c">
-<title>网页串口助手 · EENOTES</title>
-<meta name="description" content="基于 Web Serial API 的网页串口助手：文本与 HEX 收发、时间戳、自动滚动，数据只在浏览器与设备之间传输。">
-<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
-<script src="assets/theme.js"></script>
-<link rel="stylesheet" href="assets/style.css">
-</head>
-<body data-page="tool" data-tool="serial">
-
-<header class="site-nav">
-  <div class="nav-inner">
-    <a class="brand" href="index.html" aria-label="EENOTES 首页">
-      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
-        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
-        <path d="M12 6V3M16 6V3M20 6V3M12 29v-3M16 29v-3M20 29v-3M6 12H3M6 16H3M6 20H3M29 12h-3M29 16h-3M29 20h-3" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
-      </svg>
-      <span class="brand-text">
-        <span class="brand-name">EENOTES</span>
-        <span class="brand-sub">ELECTRONICS · NOTES</span>
-      </span>
-    </a>
-    <nav class="nav-links" id="navLinks" aria-label="主导航">
-      <a class="nav-link" data-nav="home" href="index.html"><span>首页</span></a>
-      <a class="nav-link" data-nav="tools" href="index.html#tools"><span>工具箱</span></a>
-      <a class="nav-link" data-nav="opensource" href="open-source.html"><span>我的开源</span></a>
-      <a class="nav-link" data-nav="notes" href="index.html#notes"><span>调试笔记</span></a>
-    </nav>
-    <div class="nav-actions">
-      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色">
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
-      </button>
-      <button class="icon-btn" id="themeMore" type="button" aria-label="主题配色" aria-haspopup="true" aria-expanded="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-2 0-1-.7-1.7-1.6-2.1-.5-.2-.8-.6-.8-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-3.4-4-6.1-9-6.1z"/><circle cx="7.5" cy="11" r="1"/><circle cx="9.5" cy="7" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17" cy="9.5" r="1"/></svg>
-      </button>
-      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
-      </button>
-    </div>
-  </div>
-</header>
-
-<main class="wrap view-page">
-  <div class="page-top">
-    <a class="back" href="index.html#tools">← 返回工具箱</a>
-    <span class="crumb">串口调试 · <b>SERIAL 01</b></span>
-  </div>
-
-  <header class="page-head">
-    <span class="kicker">SERIAL · 01</span>
-    <h1>网页串口助手</h1>
-    <p>基于 Web Serial API 的串口终端：选择端口、收发数据、文本与 HEX 双模式。数据只在浏览器与设备之间传输，不经过服务器。</p>
-  </header>
-
-  <div class="file-notice" id="fileNotice" hidden>
-    <span>!</span>
-    <span><strong>本地文件模式：</strong>浏览器不允许 <code>file://</code> 页面访问串口。请在本文件夹执行 <code>python -m http.server 8000</code>，然后打开 <code>http://localhost:8000/serial.html</code>。</span>
-  </div>
-
-  <div class="serial-shell">
-    <aside class="panel serial-side">
-      <div class="panel-title"><span>连接设置</span><span>8-N-1</span></div>
-
-      <label class="field">
-        <span>波特率</span>
-        <select id="baudRate">
-          <option value="9600">9600</option>
-          <option value="19200">19200</option>
-          <option value="38400">38400</option>
-          <option value="57600">57600</option>
-          <option value="115200" selected>115200</option>
-          <option value="230400">230400</option>
-          <option value="460800">460800</option>
-          <option value="921600">921600</option>
-        </select>
-      </label>
-
-      <div class="field">
-        <span>发送换行</span>
-        <div class="seg" id="newlineSeg">
-          <button type="button" data-nl="none" class="on"><span>无</span></button>
-          <button type="button" data-nl="lf"><span>LF</span></button>
-          <button type="button" data-nl="crlf"><span>CRLF</span></button>
-        </div>
-      </div>
-
-      <div class="field">
-        <span>接收显示</span>
-        <div class="seg" id="viewSeg">
-          <button type="button" data-view="text" class="on"><span>文本</span></button>
-          <button type="button" data-view="hex"><span>HEX</span></button>
-        </div>
-      </div>
-
-      <label class="check"><input type="checkbox" id="optTimestamp" checked><span>显示时间戳</span></label>
-      <label class="check"><input type="checkbox" id="optAutoscroll" checked><span>自动滚动</span></label>
-
-      <button class="btn btn-primary btn-block" id="connectBtn" type="button"><span id="connectLabel">连接串口</span></button>
-      <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">未连接 · 等待选择端口</span></div>
-      <p class="micro">需要 Chrome / Edge 桌面版，页面须在 HTTPS 或 localhost 下打开。若端口选择框没有弹出，请确认不是预览窗口，并尝试新标签页。</p>
-    </aside>
-
-    <div class="console" id="console">
-      <div class="console-bar">
-        <span class="term-label">TERMINAL</span>
-        <span class="counters">
-          <span class="counter"><span class="c-label">RX</span><span class="c-val" id="rxCount">0</span></span>
-          <span class="counter"><span class="c-label">TX</span><span class="c-val" id="txCount">0</span></span>
-        </span>
-        <button class="btn-mini" id="clearBtn" type="button">清空</button>
-      </div>
-      <div class="log" id="log" aria-live="polite"></div>
-      <div class="send-row">
-        <input id="sendInput" type="text" placeholder="输入内容，回车发送" autocomplete="off" spellcheck="false">
-        <label class="check"><input type="checkbox" id="hexSend"><span>HEX</span></label>
-        <button class="btn btn-primary btn-sm" id="sendBtn" type="button"><span>发送</span></button>
-      </div>
-    </div>
-  </div>
-  <p class="serial-note">HEX 发送支持 <code>AA 55 01 0D</code> 与连续写法 <code>AA55010D</code>；文本模式会按"发送换行"设置追加结尾。</p>
-
-  <section class="related">
-    <h2>继续看看</h2>
-    <div class="related-grid" id="relatedTools"></div>
-  </section>
-</main>
-
-<footer class="site-foot">
-  <div class="wrap foot-inner">
-    <span class="foot-brand">
-      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
-        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
-      </svg>
-      <span>EENOTES · 电子工程笔记与工具箱</span>
-    </span>
-    <span class="foot-meta">
-      <span>9 个工具页</span>
-      <span>纯静态 / 无追踪</span>
-      <span>© 2026</span>
-    </span>
-  </div>
-</footer>
-
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
-<script>
-(function () {
-  'use strict';
-  var $ = function (id) { return document.getElementById(id); };
-  var $$ = function (selector) { return Array.prototype.slice.call(document.querySelectorAll(selector)); };
-
-  var logEl = $('log');
-  if (!logEl) return;
-
-  var consoleEl = $('console');
-  var baudSel = $('baudRate');
-  var connectBtn = $('connectBtn');
-  var connectLabel = $('connectLabel');
-  var statusDot = $('statusDot');
-  var statusText = $('statusText');
-  var sendInput = $('sendInput');
-  var sendBtn = $('sendBtn');
-  var hexSend = $('hexSend');
-  var clearBtn = $('clearBtn');
-  var optAutoscroll = $('optAutoscroll');
-  var optTimestamp = $('optTimestamp');
-
-  if (location.protocol === 'file:') $('fileNotice').hidden = false;
-
-  var port = null;
-  var reader = null;
-  var keepReading = false;
-  var connected = false;
-  var rxBytes = 0;
-  var txBytes = 0;
-  var decoder = new TextDecoder();
-  var rxBuf = '';
-  var flushTimer = null;
-  var viewMode = 'text';
-  var newline = 'none';
-
-  function pad(n) { return String(n).padStart(2, '0'); }
-  function stamp() {
-    var d = new Date();
-    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-  }
-
-  function setCounters() {
-    $('rxCount').textContent = rxBytes;
-    $('txCount').textContent = txBytes;
-  }
-
-  function addLog(kind, message) {
-    var line = document.createElement('div');
-    line.className = 'log-line ' + kind;
-
-    var time = document.createElement('span');
-    time.className = 'log-time';
-    time.textContent = stamp();
-
-    var dir = document.createElement('span');
-    dir.className = 'log-dir';
-    dir.textContent = kind === 'rx' ? 'RX' : kind === 'tx' ? 'TX' : 'SYS';
-
-    var msg = document.createElement('span');
-    msg.className = 'log-msg';
-    msg.textContent = message;
-
-    line.append(time, dir, msg);
-    logEl.appendChild(line);
-
-    if (optAutoscroll.checked) logEl.scrollTop = logEl.scrollHeight;
-    while (logEl.childElementCount > 2000) logEl.removeChild(logEl.firstChild);
-  }
-
-  function setConnectedUI(on) {
-    statusDot.classList.toggle('on', on);
-    statusText.textContent = on ? '已连接 · 可收发数据' : '未连接 · 等待选择端口';
-    connectLabel.textContent = on ? '断开串口' : '连接串口';
-    connectBtn.classList.toggle('connected', on);
-    baudSel.disabled = on;
-  }
-
-  function bytesToHex(bytes) {
-    return Array.from(bytes, function (b) { return b.toString(16).toUpperCase().padStart(2, '0'); }).join(' ');
-  }
-
-  function parseHexInput(text) {
-    var cleaned = text.replace(/0x/gi, '').replace(/[\s,;:_-]+/g, '');
-    if (!cleaned || !/^[0-9a-fA-F]+$/.test(cleaned) || cleaned.length % 2 !== 0) return null;
-    var out = [];
-    for (var i = 0; i < cleaned.length; i += 2) {
-      out.push(parseInt(cleaned.slice(i, i + 2), 16));
-    }
-    return out;
-  }
-
-  function handleRx(chunk) {
-    rxBytes += chunk.length;
-    setCounters();
-
-    if (viewMode === 'hex') {
-      addLog('rx', bytesToHex(chunk));
-      return;
-    }
-
-    rxBuf += decoder.decode(chunk, { stream: true });
-    var parts = rxBuf.split(/\r?\n/);
-    rxBuf = parts.pop();
-    parts.forEach(function (part) {
-      if (part.length) addLog('rx', part);
-    });
-
-    if (flushTimer) clearTimeout(flushTimer);
-    flushTimer = setTimeout(function () {
-      if (rxBuf) {
-        addLog('rx', rxBuf);
-        rxBuf = '';
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Serial Assistant</title>
+    <style>
+      :root {
+        --bg-main: #0f172a;
+        --bg-panel: #1e293b;
+        --bg-panel-2: #0f172a;
+        --bg-input: #0f172a;
+        --border: #334155;
+        --border-focus: #3b82f6;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --text-dim: #64748b;
+        --accent: #3b82f6;
+        --accent-soft: rgba(59, 130, 246, 0.2);
+        --rx: #38bdf8;
+        --tx: #10b981;
+        --sys: #f59e0b;
+        --danger: #ef4444;
+        --ok: #10b981;
+        --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, Monaco, monospace;
+        --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --radius-sm: 6px;
+        --radius-md: 8px;
       }
-      flushTimer = null;
-    }, 140);
-  }
 
-  async function readLoop() {
-    while (port && port.readable && keepReading) {
-      reader = port.readable.getReader();
-      try {
-        while (keepReading) {
-          var result = await reader.read();
-          if (result.done) break;
-          if (result.value) handleRx(result.value);
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        background-color: var(--bg-main);
+        color: var(--text-main);
+        font-family: var(--font-sans);
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        font-size: 13px;
+      }
+
+      /* Offline Icon Sprite */
+      .icon-sprite { display: none; }
+
+      /* App Shell */
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+      }
+
+      /* Header */
+      .header {
+        background: var(--bg-panel);
+        border-bottom: 1px solid var(--border);
+        padding: 8px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-icon {
+        width: 28px;
+        height: 28px;
+        background: var(--accent);
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+      }
+
+      .brand-title {
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: -0.3px;
+      }
+
+      .status-badge {
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.1);
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 260px;
+      }
+
+      .status-badge span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--text-dim);
+        flex-shrink: 0;
+      }
+
+      .status-badge.connected .status-dot { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+      .status-badge.connected { color: var(--ok); border-color: rgba(16, 185, 129, 0.3); }
+
+      /* Main Workspace Layout */
+      .workspace {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+      }
+
+      /* Left Sidebar: Controls */
+      .left-sidebar {
+        width: 280px;
+        background: var(--bg-panel);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px;
+        overflow-y: auto;
+        flex-shrink: 0;
+      }
+
+      /* Center Section: Main Console & TX */
+      .main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-main);
+        overflow: hidden;
+      }
+
+      /* Right Sidebar: CMDs & Groups */
+      .right-sidebar {
+        width: 340px;
+        max-width: 100%;
+        background: var(--bg-panel);
+        border-left: 1px solid var(--border);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+
+      .tab-header {
+        display: flex;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-panel-2);
+      }
+
+      .tab-header button {
+        flex: 1;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        padding: 10px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+      }
+
+      .tab-header button.active {
+        color: var(--tx);
+        border-bottom-color: var(--accent);
+        background: var(--bg-panel);
+      }
+
+      .tab-content {
+        display: none;
+        flex-direction: column;
+        flex: 1;
+        padding: 12px;
+        gap: 10px;
+        overflow-y: auto;
+        min-height: 0;
+      }
+
+      .tab-content.active {
+        display: flex;
+      }
+
+      /* Export / Import bar */
+      .io-bar {
+        display: flex;
+        gap: 6px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-panel);
+        flex-shrink: 0;
+      }
+
+      .io-bar button { flex: 1; padding: 5px 6px; font-size: 11px; }
+
+      /* Generic Components & UI Inputs */
+      .card {
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .section-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 4px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      label {
+        font-size: 11px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      select, input[type="text"], input[type="number"] {
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        color: var(--text-main);
+        border-radius: var(--radius-sm);
+        padding: 6px 8px;
+        font-size: 12px;
+        outline: none;
+        transition: border-color 0.15s;
+        min-width: 0;
+      }
+
+      select:focus, input[type="text"]:focus, input[type="number"]:focus {
+        border-color: var(--border-focus);
+      }
+
+      .row {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      button {
+        background: var(--bg-panel-2);
+        border: 1px solid var(--border);
+        color: var(--text-main);
+        border-radius: var(--radius-sm);
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.15s;
+        white-space: nowrap;
+      }
+
+      button:hover { background: var(--border); }
+      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      button.primary:hover { opacity: 0.9; }
+      button.danger { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: var(--danger); }
+      button.danger:hover { background: var(--danger); color: #fff; }
+      button.small { padding: 4px 8px; font-size: 11px; }
+      button.icon-only { padding: 4px 6px; }
+
+      /* Console Area */
+      .console-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-panel-2);
+        margin: 12px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        min-height: 0;
+      }
+
+      .console-header {
+        background: var(--bg-panel);
+        border-bottom: 1px solid var(--border);
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .console-title { font-weight: 600; }
+
+      .console-tools {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .console-tools label {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .console-tools input[type="checkbox"] { cursor: pointer; }
+
+      .console-output {
+        flex: 1;
+        padding: 10px 12px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        line-height: 1.55;
+        overflow-y: auto;
+        white-space: normal;
+        word-break: normal;
+        min-height: 0;
+      }
+
+      .log-entry { display: flex; gap: 8px; align-items: flex-start; }
+      .log-ts { color: var(--text-dim); flex-shrink: 0; user-select: none; font-variant-numeric: tabular-nums; }
+      .log-tag { flex-shrink: 0; user-select: none; }
+      .log-tag.rx { color: var(--rx); }
+      .log-tag.tx { color: var(--tx); }
+      .log-tag.sys { color: var(--sys); }
+
+      /* Optional RX/TX/SYS tags */
+      .console-output.no-tags .log-tag { display: none; }
+      .log-text {
+        flex: 1;
+        min-width: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: normal;
+      }
+
+      /* TX Box */
+      .tx-panel {
+        padding: 0 12px 12px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      /* Command list */
+      .cmd-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        overflow: visible;
+        flex: 0 0 auto;
+      }
+
+      .cmd-item {
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 6px 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .cmd-item input[type="checkbox"] { flex-shrink: 0; cursor: pointer; }
+
+      .cmd-info {
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .cmd-name {
+        font-weight: 600;
+        font-size: 11px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .cmd-payload {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .empty-hint {
+        font-size: 11px;
+        color: var(--text-dim);
+        padding: 6px 2px;
+        line-height: 1.5;
+      }
+
+      /* Quick start / usage notes */
+      .help-box {
+        border-top: 1px solid var(--border);
+        padding-top: 8px;
+        margin-top: 2px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .help-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-muted);
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        user-select: none;
+        flex-wrap: wrap;
+        word-break: keep-all;
+      }
+
+      .help-title::-webkit-details-marker { display: none; }
+      .help-title::before { content: "▸"; font-size: 9px; color: var(--text-dim); flex-shrink: 0; }
+      .help-box[open] .help-title::before { content: "▾"; }
+      .help-title:hover { color: var(--text-main); }
+      .help-title b { font-weight: 600; color: var(--text-dim); white-space: nowrap; }
+
+      .help-list {
+        margin: 0;
+        padding-left: 16px;
+        font-size: 11px;
+        line-height: 1.6;
+        color: var(--text-muted);
+      }
+
+      .help-list li { margin-bottom: 4px; }
+      .help-list li:last-child { margin-bottom: 0; }
+      .help-list b { color: var(--text-main); font-weight: 600; }
+
+      .help-list .zh {
+        display: block;
+        margin-top: 1px;
+        font-size: 10.5px;
+        line-height: 1.5;
+        color: var(--text-dim);
+      }
+
+      /* Port error banner */
+      .port-error {
+        display: none;
+        border: 1px solid rgba(239, 68, 68, 0.55);
+        background: rgba(239, 68, 68, 0.12);
+        color: #fca5a5;
+        border-radius: var(--radius-sm);
+        padding: 7px 9px;
+        font-size: 11px;
+        line-height: 1.55;
+        word-break: break-word;
+      }
+
+      .port-error.show { display: block; }
+
+      .port-error .pe-title {
+        font-weight: 700;
+        color: #f87171;
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .group-card {
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      /* Create-new-group stays pinned while the list scrolls */
+      .group-create-card {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background: var(--bg-panel);
+        box-shadow: 0 8px 14px rgba(0, 0, 0, 0.35);
+      }
+
+      .group-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .group-chevron {
+        width: 9px;
+        flex-shrink: 0;
+        font-size: 9px;
+        color: var(--text-dim);
+      }
+
+      .group-card.collapsed .group-steps { display: none; }
+
+      .group-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+
+      .group-item-row {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1px;
+        padding: 5px 6px;
+        background: var(--bg-panel-2);
+        border-radius: 4px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        min-width: 0;
+      }
+
+      .group-item-row .gi-name {
+        color: var(--text-main);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        white-space: normal;
+        word-break: break-word;
+        line-height: 1.35;
+      }
+
+      .group-item-row .gi-payload {
+        color: var(--text-dim);
+        font-size: 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .group-item-row.executing-step {
+        border: 1px solid var(--tx);
+        background: rgba(16, 185, 129, 0.15);
+      }
+
+      /* Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.7);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+
+      .modal {
+        width: 360px;
+        max-width: calc(100vw - 32px);
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      }
+
+      .modal-title { font-size: 14px; font-weight: 700; }
+
+      .modal-text {
+        font-size: 12px;
+        color: var(--text-muted);
+        line-height: 1.6;
+        white-space: pre-line;
+        word-break: break-word;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        padding: 10px 14px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.2s ease;
+        z-index: 1100;
+        max-width: 320px;
+        font-size: 12px;
+      }
+      .toast.show { transform: translateY(0); opacity: 1; }
+
+      /* ================= Responsive layout ================= */
+      /* Big desktop monitors */
+      @media (min-width: 1800px) {
+        .left-sidebar { width: 300px; }
+        .right-sidebar { width: 360px; }
+        .console-output { font-size: 12.5px; }
+      }
+
+      /* Common laptops: 16" / 15.6" (1600-1799) */
+      @media (max-width: 1799px) {
+        .left-sidebar { width: 268px; }
+        .right-sidebar { width: 326px; }
+      }
+
+      /* 14" laptops (1440x900, 1512x982 ...) */
+      @media (max-width: 1519px) {
+        .left-sidebar { width: 250px; padding: 10px; gap: 10px; }
+        .right-sidebar { width: 304px; }
+        .console-container { margin: 10px; }
+        .console-output { font-size: 11.5px; }
+        .tx-panel { padding: 0 10px 10px; }
+      }
+
+      /* 13" laptops (1366x768, 1280x800 ...) */
+      @media (max-width: 1365px) {
+        .left-sidebar { width: 236px; }
+        .right-sidebar { width: 280px; }
+        .header { padding: 7px 12px; }
+        .brand-title { font-size: 14px; }
+        .status-badge { max-width: 190px; }
+        .section-title { font-size: 10.5px; }
+        .console-tools { gap: 8px; }
+        .console-tools label { font-size: 10.5px; }
+        .io-bar { padding: 8px 10px; }
+        .io-bar button { font-size: 10.5px; padding: 5px 4px; }
+        .console-header { padding: 6px 10px; }
+      }
+
+      /* Small windows / split screen (960-1199) */
+      @media (max-width: 1199px) {
+        .left-sidebar { width: 218px; }
+        .right-sidebar { width: 254px; }
+        .brand-title { font-size: 13px; }
+        #badgeConfig { display: none; }
+        .console-output { font-size: 11px; padding: 8px 10px; }
+        .tab-header button { padding: 8px 6px; font-size: 11px; }
+        .card { padding: 8px 10px; }
+        .toast { max-width: 260px; font-size: 11px; }
+      }
+
+      /* Tablet / narrow window: stack panels, page scrolls */
+      @media (max-width: 959px) {
+        body { height: auto; overflow-y: auto; }
+        .app-shell { height: auto; min-height: 100vh; }
+        .workspace { flex-direction: column; overflow: visible; }
+        .left-sidebar {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          align-items: start;
+          border-right: none;
+          border-bottom: 1px solid var(--border);
+          overflow: visible;
+          padding: 10px;
+          gap: 10px;
         }
-      } catch (err) {
-        if (keepReading) addLog('sys', '读取中断：' + (err && err.message ? err.message : err));
-      } finally {
-        try { reader.releaseLock(); } catch (err) { /* ignore */ }
-        reader = null;
+        .main-content { overflow: visible; }
+        .console-container { margin: 10px; flex: none; height: 56vh; min-height: 300px; }
+        .right-sidebar {
+          width: 100%;
+          border-left: none;
+          border-top: 1px solid var(--border);
+          overflow: visible;
+        }
+        .header { flex-wrap: wrap; row-gap: 6px; }
+        .status-badge { max-width: 220px; }
       }
-      if (!keepReading) break;
-    }
 
-    if (keepReading) {
-      keepReading = false;
-      connected = false;
-      port = null;
-      setConnectedUI(false);
-      addLog('sys', '串口已断开');
-    }
-  }
-
-  async function connect() {
-    if (!('serial' in navigator)) {
-      addLog('sys', '当前浏览器或环境不支持 Web Serial，请在新标签页用 Chrome / Edge 打开。');
-      return;
-    }
-    try {
-      var selected = await navigator.serial.requestPort();
-      var baud = Number(baudSel.value) || 115200;
-      await selected.open({ baudRate: baud });
-      port = selected;
-      connected = true;
-      keepReading = true;
-      decoder = new TextDecoder();
-      rxBuf = '';
-      setConnectedUI(true);
-      addLog('sys', '已连接 · ' + baud + ' bps · 8-N-1');
-      readLoop();
-    } catch (err) {
-      addLog('sys', '连接失败：' + (err && err.message ? err.message : '未知错误'));
-    }
-  }
-
-  async function disconnect() {
-    keepReading = false;
-    if (flushTimer) {
-      clearTimeout(flushTimer);
-      flushTimer = null;
-    }
-    if (rxBuf) {
-      addLog('rx', rxBuf);
-      rxBuf = '';
-    }
-    try { if (reader) await reader.cancel(); } catch (err) { /* ignore */ }
-    await new Promise(function (resolve) { setTimeout(resolve, 40); });
-    try { if (port) await port.close(); } catch (err) { /* ignore */ }
-    port = null;
-    reader = null;
-    connected = false;
-    setConnectedUI(false);
-    addLog('sys', '已断开串口');
-  }
-
-  async function send() {
-    if (!connected || !port || !port.writable) {
-      addLog('sys', '请先连接串口。');
-      return;
-    }
-    var raw = sendInput.value;
-    if (raw === '') return;
-
-    var payload;
-    if (hexSend.checked) {
-      var bytes = parseHexInput(raw);
-      if (!bytes) {
-        addLog('sys', 'HEX 格式有误，示例：AA 55 01 0D');
-        return;
+      /* Phones / very narrow windows */
+      @media (max-width: 700px) {
+        .left-sidebar { grid-template-columns: 1fr; }
+        .console-container { height: 50vh; min-height: 260px; }
+        .console-header { align-items: flex-start; }
+        .console-tools { gap: 6px; }
+        .tx-panel .row { flex-wrap: wrap; }
+        .tx-panel .row input[type="text"] { flex: 1 1 100%; }
+        .tx-panel .row select { flex: 1 1 110px; width: auto !important; }
+        .tx-panel .row button { flex: 0 0 auto; }
+        .status-badge { max-width: 150px; }
       }
-      payload = new Uint8Array(bytes);
-    } else {
-      var suffix = newline === 'lf' ? '\n' : newline === 'crlf' ? '\r\n' : '';
-      payload = new TextEncoder().encode(raw + suffix);
-    }
 
-    try {
-      var writer = port.writable.getWriter();
-      await writer.write(payload);
-      writer.releaseLock();
-    } catch (err) {
-      addLog('sys', '发送失败：' + (err && err.message ? err.message : err));
-      return;
-    }
+      /* Short screens (768p laptops): tighten vertical rhythm */
+      @media (max-height: 820px) {
+        .header { padding: 6px 12px; }
+        .card { padding: 8px 10px; gap: 6px; }
+        .left-sidebar { gap: 10px; padding: 10px; }
+        .console-container { margin: 8px; }
+        .tx-panel { padding: 0 8px 8px; }
+        .help-list li { margin-bottom: 3px; }
+      }
+    </style>
+  </head>
+  <body>
 
-    txBytes += payload.length;
-    setCounters();
-    addLog('tx', hexSend.checked ? bytesToHex(payload) : raw);
-    sendInput.value = '';
-  }
+    <!-- Offline SVG Icons -->
+    <svg class="icon-sprite">
+      <symbol id="ic-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></symbol>
+      <symbol id="ic-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-5M9 8V2M15 8V2M6 8h12v3a6 6 0 0 1-12 0V8z"/></symbol>
+      <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+      <symbol id="ic-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+      <symbol id="ic-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+      <symbol id="ic-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></symbol>
+      <symbol id="ic-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+      <symbol id="ic-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 8 12 3 17 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+      <symbol id="ic-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+      <symbol id="ic-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></symbol>
+    </svg>
 
-  connectBtn.addEventListener('click', function () {
-    if (connected) disconnect();
-    else connect();
-  });
+    <div class="app-shell">
+      <!-- Top Bar -->
+      <header class="header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="18" height="18"><use href="#ic-cpu"/></svg>
+          </div>
+          <div class="brand-title">Web Serial Assistant</div>
+        </div>
+        <div class="row">
+          <div id="badgeStatus" class="status-badge">
+            <div class="status-dot"></div>
+            <span id="txtStatus">Disconnected</span>
+          </div>
+          <div id="badgeConfig" class="status-badge">115200 8N1</div>
+        </div>
+      </header>
 
-  sendBtn.addEventListener('click', send);
-  sendInput.addEventListener('keydown', function (event) {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      send();
-    }
-  });
+      <!-- Workspace -->
+      <div class="workspace">
+        <!-- Left Sidebar -->
+        <aside class="left-sidebar">
+          <div class="card">
+            <div class="section-title">Port Connection</div>
+            <button id="btnConnect" class="primary" onclick="toggleConnect()">
+              <svg width="14" height="14"><use href="#ic-plug"/></svg>
+              <span id="lblConnect">Connect Port</span>
+            </button>
 
-  clearBtn.addEventListener('click', function () {
-    logEl.innerHTML = '';
-    rxBytes = 0;
-    txBytes = 0;
-    rxBuf = '';
-    if (flushTimer) {
-      clearTimeout(flushTimer);
-      flushTimer = null;
-    }
-    setCounters();
-  });
+            <div class="field">
+              <label>Port Nickname</label>
+              <div class="row">
+                <input id="portNameInput" type="text" placeholder="e.g. ESP32-S3 Board" style="flex:1;" oninput="onPortNameInput()" />
+                <button class="small icon-only" title="Clear nickname" onclick="clearPortName()">
+                  <svg width="12" height="12"><use href="#ic-trash"/></svg>
+                </button>
+              </div>
+              <div style="font-size:10px;color:var(--text-dim);line-height:1.4;">
+                Saved per USB VID/PID, so it returns automatically next time. Type before connecting and it is applied to the port you pick.
+              </div>
+            </div>
 
-  optTimestamp.addEventListener('change', function () {
-    consoleEl.classList.toggle('no-time', !optTimestamp.checked);
-  });
+            <div id="portInfo" style="font-size:11px;color:var(--text-muted);word-break:break-all;">Port: None selected</div>
+            <div id="portError" class="port-error" role="alert"></div>
+          </div>
 
-  $$('#newlineSeg button').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      newline = btn.getAttribute('data-nl');
-      $$('#newlineSeg button').forEach(function (b) { b.classList.toggle('on', b === btn); });
-    });
-  });
+          <div class="card">
+            <div class="section-title">Serial Settings</div>
+            <div class="field">
+              <label>Baud Rate</label>
+              <input type="text" id="selBaudRate" list="baudPresets" value="115200"
+                    inputmode="numeric" autocomplete="off" spellcheck="false"
+                    placeholder="115200"
+                    oninput="updateConfigBadge()" onchange="normalizeBaudInput()" />
+              <datalist id="baudPresets">
+                <option value="9600"></option>
+                <option value="19200"></option>
+                <option value="38400"></option>
+                <option value="57600"></option>
+                <option value="115200"></option>
+                <option value="230400"></option>
+                <option value="460800"></option>
+                <option value="921600"></option>
+                <option value="1000000"></option>
+              </datalist>
+              <div style="font-size:10px;color:var(--text-dim);line-height:1.4;">Pick a preset or type any rate. 可选预设，也可直接输入。</div>
+            </div>
+            <div class="field">
+              <label>Data Bits</label>
+              <select id="selDataBits" onchange="updateConfigBadge()">
+                <option value="8" selected>8 Bits</option>
+                <option value="7">7 Bits</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Stop Bits</label>
+              <select id="selStopBits" onchange="updateConfigBadge()">
+                <option value="1" selected>1 Bit</option>
+                <option value="2">2 Bits</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Parity</label>
+              <select id="selParity" onchange="updateConfigBadge()">
+                <option value="none" selected>None</option>
+                <option value="even">Even</option>
+                <option value="odd">Odd</option>
+              </select>
+            </div>
 
-  $$('#viewSeg button').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      viewMode = btn.getAttribute('data-view');
-      $$('#viewSeg button').forEach(function (b) { b.classList.toggle('on', b === btn); });
-    });
-  });
+            <details class="help-box" open>
+              <summary class="help-title">How to use · 使用说明 <b>--by LZJ</b></summary>
+              <ol class="help-list">
+                <li>Open this page in <b>Chrome / Edge</b> (local file or https). Firefox / Safari don't support Web Serial.<span class="zh">用 Chrome 或 Edge 打开本页（本地文件或 https），Firefox / Safari 不支持 Web Serial。</span></li>
+                <li>Plug in USB → <b>Connect Port</b> → pick the port in the dialog. Give it a nickname; it comes back next time.<span class="zh">插入 USB → 点 Connect Port 在弹窗里选串口；Port Nickname 可给板子起名，下次自动带出。</span></li>
+                <li>Garbled log? Change <b>Baud Rate</b> (ESP32 boot log: 115200); keep 8N1 otherwise.<span class="zh">日志乱码先改波特率（ESP32 启动日志常用 115200），数据位/停止位/校验保持 8N1。</span></li>
+                <li>Type a command, pick the line ending (most modules: CR+LF), then press <b>Enter</b> or Send.<span class="zh">底部输入命令并选好行尾（多数模组用 CR+LF），按 Enter 或点 Send 发送。</span></li>
+                <li>Saved CMDs stores commands; tick them, then save a sequence in CMD Groups to run with delays.<span class="zh">右侧 Saved CMDs 存常用命令；勾选后在 CMD Groups 存成序列，可一键按延时连发。</span></li>
+                <li><b>Export / Import JSON</b> shares command sets; <b>Export LOG</b> saves the console as TXT.<span class="zh">Export / Import JSON 分享命令集；Export LOG 把控制台内容导出为 TXT。</span></li>
+                <li>“Port is busy”? Close other tools first (Arduino IDE, idf.py monitor, serial assistants).<span class="zh">提示“端口已被占用”时，先关闭其他串口工具（Arduino IDE、idf.py monitor、串口助手等）。</span></li>
+                
+              </ol>
+            </details>
+          </div>
+        </aside>
 
-  addLog('sys', '终端就绪 · 选择端口开始收发');
-  if (!('serial' in navigator)) {
-    statusText.textContent = '当前环境不支持 Web Serial';
-    addLog('sys', '当前环境不支持 Web Serial，请在新标签页用 Chrome / Edge 桌面版打开。');
-  }
-})();
-</script>
-</body>
-</html>
+        <!-- Center Console -->
+        <main class="main-content">
+          <div class="console-container">
+            <div class="console-header">
+              <span class="console-title">Console Monitor</span>
+              <div class="console-tools">
+                <label><input type="checkbox" id="chkLineMode" checked onchange="toggleLineMode()" /> Merge chunks by line</label>
+                <label><input type="checkbox" id="chkAutoscroll" checked /> Auto-scroll</label>
+                <label><input type="checkbox" id="chkTimestamp" checked /> Time</label>
+                <label><input type="checkbox" id="chkTags" checked onchange="toggleTags(this.checked)" title="Show RX / TX / SYS tags" /> Tags</label>
+                <button class="small" onclick="exportLog()" title="Save the console content as a TXT file"><svg width="12" height="12"><use href="#ic-export"/></svg> Export LOG</button>
+                <button class="small" onclick="clearConsole()"><svg width="12" height="12"><use href="#ic-trash"/></svg> Clear</button>
+              </div>
+            </div>
+            <div id="consoleOutput" class="console-output"></div>
+          </div>
+
+          <div class="tx-panel">
+            <div class="card">
+              <div class="row">
+                <input type="text" id="txInput" placeholder="Type command here..." style="flex:1;" onkeydown="if(event.key==='Enter') sendTxPayload()" />
+                <select id="selTxEol" style="width:100px;">
+                  <option value="crlf">CR+LF (\r\n)</option>
+                  <option value="lf">LF (\n)</option>
+                  <option value="cr">CR (\r)</option>
+                  <option value="none">None</option>
+                </select>
+                <button class="primary" onclick="sendTxPayload()">
+                  <svg width="14" height="14"><use href="#ic-send"/></svg> Send
+                </button>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- Right Sidebar -->
+        <aside class="right-sidebar">
+          <div class="tab-header">
+            <button id="tabBtnCmds" class="active" onclick="switchRightTab('cmds')">Saved CMDs</button>
+            <button id="tabBtnGroups" onclick="switchRightTab('groups')">CMD Groups</button>
+          </div>
+
+          <!-- JSON share bar -->
+          <div class="io-bar">
+            <button onclick="exportConfig()" title="Download all commands / groups / port nicknames as JSON">
+              <svg width="12" height="12"><use href="#ic-export"/></svg> Export JSON
+            </button>
+            <button onclick="document.getElementById('importFile').click()" title="Load a JSON file shared by someone else">
+              <svg width="12" height="12"><use href="#ic-import"/></svg> Import JSON
+            </button>
+            <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importConfig(this)" />
+          </div>
+
+          <!-- TAB 1: INDIVIDUAL CMDS -->
+          <div id="tabCmds" class="tab-content active">
+            <div class="section-title">Add New Command</div>
+            <div class="field">
+              <input id="cmdNameInput" type="text" placeholder="CMD Name (e.g. Check Status)" />
+            </div>
+            <div class="field">
+              <input id="cmdPayloadInput" type="text" placeholder="Payload (e.g. AT+STATUS)" />
+            </div>
+            <button class="primary small" onclick="saveCurrentCmd()">
+              <svg width="12" height="12"><use href="#ic-save"/></svg> Save Command
+            </button>
+            <div class="section-title" style="margin-top:10px;">Saved Commands</div>
+            <div id="savedCmdList" class="cmd-list"></div>
+          </div>
+
+          <!-- TAB 2: GROUPS -->
+          <div id="tabGroups" class="tab-content">
+            <div class="group-card group-create-card">
+              <div class="section-title">Create New Group</div>
+              <input id="groupNameInput" type="text" placeholder="Group Name (e.g. Init Seq)" />
+              <div class="row">
+                <label>Default Delay (ms):</label>
+                <input id="groupDefDelayInput" type="number" value="300" style="width:70px;" />
+              </div>
+              <button class="primary small" onclick="saveNewGroup()">
+                <svg width="12" height="12"><use href="#ic-save"/></svg> Save Group from Checked CMDs
+              </button>
+            </div>
+
+            <div id="groupExecStatus" class="group-card" style="display:none;border-color:var(--tx);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span id="execGroupTitle" style="font-weight:700;color:var(--tx);">Executing Group...</span>
+                <button class="small danger" onclick="abortGroupExecution()"><svg width="12" height="12"><use href="#ic-stop"/></svg> Abort</button>
+              </div>
+            </div>
+
+            <div class="section-title" style="margin-top:10px;">Saved Groups</div>
+            <div id="groupList" class="cmd-list"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Import confirm modal -->
+    <div id="importModal" class="modal-backdrop">
+      <div class="modal">
+        <div class="modal-title">Import JSON</div>
+        <div id="importSummary" class="modal-text"></div>
+        <div class="modal-actions">
+          <button class="small" onclick="closeImportModal()">Cancel</button>
+          <button class="small danger" onclick="applyImport('replace')">Replace all</button>
+          <button class="small primary" onclick="applyImport('merge')">Merge</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast">
+      <span id="toastText">Ready</span>
+    </div>
+
+    <script>
+      (function() {
+        const STORAGE_CMDS_KEY = "web_serial_saved_cmds_v2";
+        const STORAGE_GROUPS_KEY = "web_serial_saved_groups_v2";
+        const STORAGE_PORT_NAMES_KEY = "web_serial_port_names_v1";
+        const MAX_LOG_LINES = 4000;
+
+        let port = null;
+        let writer = null;
+        let reader = null;
+        let isConnected = false;
+        let savedCmds = [];
+        let savedGroups = [];
+        let isGroupExecuting = false;
+        let abortGroupFlag = false;
+        let manualDisconnect = false;
+
+        // Port nickname state
+        let portNames = {};          // "vid:pid" -> nickname
+        let currentPortKey = null;
+        let pendingPortName = "";    // typed before connecting
+
+        // Console line buffering state
+        let rxLine = null;           // { textEl, text }
+        let crTimer = null;
+        let lastRxAt = 0;            // last time any RX byte arrived
+        let pendingImport = null;
+
+        // Element caching
+        const consoleOutput = document.getElementById("consoleOutput");
+        const txInput = document.getElementById("txInput");
+        const portNameInput = document.getElementById("portNameInput");
+
+        // Startup
+        window.onload = function() {
+          if (!("serial" in navigator)) {
+            appendLog("sys", "Warning: Web Serial API is not supported in this browser. Use Chrome/Edge (https or file://).");
+          }
+          loadStorage();
+          loadPortNames();
+          updateConfigBadge();
+          updateConnectUI(false);
+          updatePortInfo();
+
+          // On narrow screens the stacked layout keeps the notes collapsed by default
+          const helpBox = document.querySelector(".help-box");
+          const narrowMQ = window.matchMedia("(max-width: 959px)");
+          if (helpBox && narrowMQ.matches) helpBox.removeAttribute("open");
+          if (helpBox && narrowMQ.addEventListener) {
+            narrowMQ.addEventListener("change", function(e) {
+              if (e.matches) helpBox.removeAttribute("open");
+            });
+          }
+        };
+
+        // Accepts presets and free typing: "1,000,000" -> 1000000
+        function getBaudRate() {
+          const el = document.getElementById("selBaudRate");
+          const raw = String(el.value || "").trim().replace(/[\s,_]/g, "");
+          if (!/^\d+$/.test(raw)) return null;
+          const v = parseInt(raw, 10);
+          if (!v || v < 50 || v > 20000000) return null;
+          return v;
+        }
+
+        window.normalizeBaudInput = function() {
+          const el = document.getElementById("selBaudRate");
+          const v = getBaudRate();
+          if (v !== null) el.value = String(v);
+          updateConfigBadge();
+        };
+
+        window.updateConfigBadge = function() {
+          const baud = String(document.getElementById("selBaudRate").value || "").trim() || "—";
+          const db = document.getElementById("selDataBits").value;
+          const sb = document.getElementById("selStopBits").value;
+          const par = document.getElementById("selParity").value[0].toUpperCase();
+          document.getElementById("badgeConfig").textContent = `${baud} ${db}${par}${sb}`;
+        };
+
+        window.switchRightTab = function(tabName) {
+          document.getElementById("tabBtnCmds").classList.toggle("active", tabName === "cmds");
+          document.getElementById("tabBtnGroups").classList.toggle("active", tabName === "groups");
+          document.getElementById("tabCmds").classList.toggle("active", tabName === "cmds");
+          document.getElementById("tabGroups").classList.toggle("active", tabName === "groups");
+        };
+
+        function showToast(msg) {
+          const toast = document.getElementById("toast");
+          document.getElementById("toastText").textContent = msg;
+          toast.classList.add("show");
+          clearTimeout(showToast._t);
+          showToast._t = setTimeout(() => toast.classList.remove("show"), 2500);
+        }
+
+        // -------------------- Port error banner --------------------
+        function showPortError(title, detail) {
+          const el = document.getElementById("portError");
+          el.innerHTML = "";
+
+          const t = document.createElement("span");
+          t.className = "pe-title";
+          t.textContent = title;
+          el.appendChild(t);
+
+          if (detail) el.appendChild(document.createTextNode(detail));
+
+          el.classList.add("show");
+        }
+
+        function clearPortError() {
+          const el = document.getElementById("portError");
+          el.classList.remove("show");
+          el.textContent = "";
+        }
+
+        function describeOpenError(err) {
+          const name = (err && err.name) || "";
+          const raw = (err && err.message) || String(err);
+
+          if (name === "NotFoundError" || /no port selected/i.test(raw)) {
+            return { title: "未选择端口", detail: "已取消选择。点击 Connect Port 重新选择串口。" };
+          }
+          if (name === "InvalidStateError" || /already open/i.test(raw)) {
+            return {
+              title: "端口已被占用",
+              detail: "该串口已被打开（可能是有线/无线串口助手、Arduino IDE、idf.py monitor、PuTTY 等）。请先关闭占用它的程序，再点 Connect Port。"
+            };
+          }
+          if (name === "NetworkError" || name === "NotReadableError" || /failed to open|access denied|busy|in use/i.test(raw)) {
+            return {
+              title: "端口打开失败 / 被占用",
+              detail: "请依次检查：① 是否有其他程序正在使用该串口；② USB 线、USB 转串口驱动是否正常；③ 拔插一次设备后重试；④ 换一个 USB 口。"
+            };
+          }
+          if (name === "SecurityError") {
+            return { title: "串口权限被拒绝", detail: "浏览器未授予该串口访问权限，请重新选择端口并允许访问。" };
+          }
+          if (!navigator.serial) {
+            return { title: "浏览器不支持 Web Serial", detail: "请使用 Chrome / Edge 打开本页面（file:// 或 https）。" };
+          }
+          return { title: "无法连接串口", detail: raw || "未知错误。" };
+        }
+
+        function downloadFile(content, filename, mime) {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        function timestampForFile(withSeconds) {
+          const d = new Date();
+          const p = n => String(n).padStart(2, "0");
+          const base = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+          return withSeconds ? `${base}${p(d.getSeconds())}` : base;
+        }
+
+        // Export console content as TXT
+        window.exportLog = function() {
+          const entries = consoleOutput.querySelectorAll(".log-entry");
+          if (!entries.length) {
+            showToast("Console is empty");
+            return;
+          }
+
+          const lines = [];
+          entries.forEach(entry => {
+            const parts = [];
+            Array.prototype.forEach.call(entry.childNodes, node => {
+              const t = (node.textContent || "").replace(/[\r\n]+$/, "");
+              if (t) parts.push(t);
+            });
+            lines.push(parts.join(" "));
+          });
+
+          // BOM keeps Chinese text readable in Windows Notepad
+          const text = "\uFEFF" + lines.join("\r\n") + "\r\n";
+          downloadFile(text, `serial-log-${timestampForFile(true)}.txt`, "text/plain;charset=utf-8");
+          showToast(`Exported ${entries.length} lines to TXT`);
+        };
+
+        function autoScroll() {        if (document.getElementById("chkAutoscroll").checked) {
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+          }
+        }
+
+        function trimConsole() {
+          while (consoleOutput.childElementCount > MAX_LOG_LINES) {
+            consoleOutput.removeChild(consoleOutput.firstElementChild);
+          }
+        }
+
+        // Build one log line row: [time] TAG text
+        function createLogLine(type) {
+          const entry = document.createElement("div");
+          entry.className = "log-entry";
+
+          if (document.getElementById("chkTimestamp").checked) {
+            const tsSpan = document.createElement("span");
+            tsSpan.className = "log-ts";
+            tsSpan.textContent = `[${new Date().toLocaleTimeString()}]`;
+            entry.appendChild(tsSpan);
+          }
+
+          const tag = document.createElement("span");
+          tag.className = `log-tag ${type}`;
+          tag.textContent = type === "rx" ? "RX ←" : type === "tx" ? "TX →" : "SYS:";
+          entry.appendChild(tag);
+
+          const txt = document.createElement("span");
+          txt.className = "log-text";
+          entry.appendChild(txt);
+
+          consoleOutput.appendChild(entry);
+          trimConsole();
+          return { el: entry, textEl: txt, text: "" };
+        }
+
+        // One-line-per-message log (system / TX / raw chunk mode)
+        function appendLog(type, text) {
+          closeRxLine();
+          const line = createLogLine(type);
+          line.textEl.textContent = text;
+          autoScroll();
+        }
+
+        window.clearConsole = function() {
+          closeRxLine();
+          consoleOutput.innerHTML = "";
+        };
+
+        // RX / TX / SYS tags can be hidden without clearing the log
+        window.toggleTags = function(show) {
+          consoleOutput.classList.toggle("no-tags", !show);
+        };
+
+        window.toggleLineMode = function() {
+          closeRxLine();
+        };
+
+        function closeRxLine() {
+          rxLine = null;
+          if (crTimer) { clearTimeout(crTimer); crTimer = null; }
+        }
+
+        // -------------------- RX handling (line merge) --------------------
+        const ANSI_RE = /[\u001B\u009B][[\]()#;?]*(?:(?:(?:[a-zA-Z\d]*(?:;[-a-zA-Z\d\/#&.:=?%@~_]+)*)?\u0007)|(?:(?:\d{1,4}(?:[;:]\d{0,4})*)?[\dA-PR-TZcf-nq-uy=><~]))/g;
+
+        function stripAnsi(s) {
+          return s.replace(ANSI_RE, "");
+        }
+
+        function feedRx(chunk) {
+          const text = stripAnsi(chunk);
+          if (!text) return;
+
+          lastRxAt = Date.now();
+
+          // Raw chunk mode: one segment per line (old behaviour)
+          if (!document.getElementById("chkLineMode").checked) {
+            appendLog("rx", text);
+            return;
+          }
+
+          if (!rxLine) rxLine = createLogLine("rx");
+          rxLine.text += text;
+          rxLine.textEl.textContent = rxLine.text;
+          autoScroll();
+
+          // Split every completed line out of the open line
+          while (true) {
+            const idx = rxLine.text.search(/[\r\n]/);
+            if (idx === -1) break;
+
+            // Trailing CR might be the first half of a CRLF split across chunks
+            if (rxLine.text[idx] === "\r" && idx === rxLine.text.length - 1) {
+              scheduleCrFlush();
+              break;
+            }
+
+            const skip = (rxLine.text[idx] === "\r" && rxLine.text[idx + 1] === "\n") ? 2 : 1;
+            const rest = rxLine.text.slice(idx + skip);
+
+            rxLine.text = rxLine.text.slice(0, idx);
+            rxLine.textEl.textContent = rxLine.text;
+            closeRxLine();
+
+            if (!rest) break;
+
+            rxLine = createLogLine("rx");
+            rxLine.text = rest;
+            rxLine.textEl.textContent = rest;
+            autoScroll();
+          }
+        }
+
+        // A device that ends a line with a lone CR would otherwise stay "open"
+        function scheduleCrFlush() {
+          if (crTimer) return;
+          crTimer = setTimeout(function() {
+            crTimer = null;
+            if (rxLine && rxLine.text.endsWith("\r")) {
+              rxLine.text = rxLine.text.slice(0, -1);
+              rxLine.textEl.textContent = rxLine.text;
+              closeRxLine();
+            }
+          }, 60);
+        }
+
+        // -------------------- Port nickname --------------------
+        function loadPortNames() {
+          try {
+            portNames = JSON.parse(localStorage.getItem(STORAGE_PORT_NAMES_KEY)) || {};
+          } catch (e) {
+            portNames = {};
+          }
+        }
+
+        function savePortNames() {
+          localStorage.setItem(STORAGE_PORT_NAMES_KEY, JSON.stringify(portNames));
+        }
+
+        function portKeyOf(info) {
+          if (!info) return "uart-generic";
+          const v = info.usbVendorId;
+          const p = info.usbProductId;
+          if (v == null && p == null) return "uart-generic";
+          return `${(v == null ? 0 : v).toString(16)}:${(p == null ? 0 : p).toString(16)}`;
+        }
+
+        function currentPortName() {
+          if (isConnected && currentPortKey) return portNames[currentPortKey] || "";
+          return pendingPortName || "";
+        }
+
+        window.onPortNameInput = function() {
+          const v = portNameInput.value.trim();
+          if (isConnected && currentPortKey) {
+            if (v) portNames[currentPortKey] = v;
+            else delete portNames[currentPortKey];
+            savePortNames();
+          } else {
+            pendingPortName = v;
+          }
+          updateStatusText();
+          updatePortInfo();
+        };
+
+        window.clearPortName = function() {
+          portNameInput.value = "";
+          pendingPortName = "";
+          if (isConnected && currentPortKey) {
+            delete portNames[currentPortKey];
+            savePortNames();
+          }
+          updateStatusText();
+          updatePortInfo();
+          showToast("Nickname cleared");
+        };
+
+        function updateStatusText() {
+          const txt = document.getElementById("txtStatus");
+          const name = currentPortName();
+          if (!isConnected) {
+            txt.textContent = "Disconnected";
+            document.title = "Web Serial Assistant";
+            return;
+          }
+          txt.textContent = name ? `Connected · ${name}` : "Connected";
+          document.title = name ? `Web Serial Assistant — ${name}` : "Web Serial Assistant";
+        }
+
+        function updatePortInfo() {
+          const el = document.getElementById("portInfo");
+          const name = currentPortName();
+
+          if (!isConnected) {
+            el.textContent = name ? `Port: ${name} (not connected)` : "Port: None selected";
+            return;
+          }
+
+          const info = (port && port.getInfo) ? port.getInfo() : {};
+          const v = info.usbVendorId != null ? "0x" + info.usbVendorId.toString(16).padStart(4, "0") : "N/A";
+          const p = info.usbProductId != null ? "0x" + info.usbProductId.toString(16).padStart(4, "0") : "N/A";
+          el.textContent = `Port: ${name ? name + " " : ""}(VID:${v} PID:${p})`;
+        }
+
+        // -------------------- Serial connection --------------------
+        window.toggleConnect = async function() {
+          if (isConnected) {
+            await disconnectPort();
+            return;
+          }
+
+          if (!navigator.serial) {
+            showPortError("浏览器不支持 Web Serial", "请使用 Chrome / Edge 打开本页面（file:// 或 https）。");
+            showToast("Web Serial not supported");
+            return;
+          }
+
+          const baudRate = getBaudRate();
+          if (baudRate === null) {
+            showPortError("波特率无效", "请输入 50–20000000 之间的整数波特率，例如 115200 或 1000000。");
+            showToast("Invalid baud rate");
+            document.getElementById("selBaudRate").focus();
+            return;
+          }
+
+          let selected = null;
+          try {
+            selected = await navigator.serial.requestPort();
+          } catch (err) {
+            // Closing the picker is not an error; anything else deserves a hint
+            const cancelled = err && (err.name === "NotFoundError" || /no port selected/i.test(err.message || ""));
+            if (!cancelled) {
+              const desc = describeOpenError(err);
+              showPortError(desc.title, desc.detail);
+              showToast(desc.title);
+            }
+            return;
+          }
+
+          // The port is already held open (another tab, or a crashed previous session)
+          if (selected.readable || selected.writable) {
+            showPortError(
+              "端口已被占用",
+              "该串口当前处于打开状态，可能正被串口助手 / Arduino IDE / idf.py monitor / PuTTY 使用。请关闭占用它的程序（或拔插设备）后再连接。"
+            );
+            showToast("Port is busy");
+            return;
+          }
+
+          try {
+            port = selected;
+            const info = port.getInfo ? port.getInfo() : {};
+            currentPortKey = portKeyOf(info);
+
+            // Apply a nickname typed before connecting, otherwise restore the saved one
+            const typed = portNameInput.value.trim();
+            if (typed) {
+              portNames[currentPortKey] = typed;
+              savePortNames();
+              pendingPortName = "";
+            } else if (portNames[currentPortKey]) {
+              portNameInput.value = portNames[currentPortKey];
+            }
+
+            const dataBits = parseInt(document.getElementById("selDataBits").value, 10);
+            const stopBits = parseInt(document.getElementById("selStopBits").value, 10);
+            const parity = document.getElementById("selParity").value;
+
+            await port.open({ baudRate, dataBits, stopBits, parity, flowControl: "none" });
+
+            writer = port.writable.getWriter();
+            isConnected = true;
+            manualDisconnect = false;
+            clearPortError();
+            updateConnectUI(true);
+            updatePortInfo();
+            appendLog("sys", `Port opened${currentPortName() ? " — " + currentPortName() : ""} @ ${baudRate} ${dataBits}${parity[0].toUpperCase()}${stopBits}.`);
+            readLoop();
+          } catch (err) {
+            const desc = describeOpenError(err);
+            appendLog("sys", `Connection error: ${desc.title} — ${desc.detail}`);
+            showPortError(desc.title, desc.detail);
+            showToast(desc.title);
+            try { if (port && port.close) await port.close(); } catch (e) { /* ignore */ }
+            port = null;
+            writer = null;
+            isConnected = false;
+            currentPortKey = null;
+            updateConnectUI(false);
+            updatePortInfo();
+          }
+        };
+
+        async function disconnectPort() {
+          manualDisconnect = true;
+          try {
+            if (reader) { await reader.cancel(); reader.releaseLock(); reader = null; }
+            if (writer) { writer.releaseLock(); writer = null; }
+            if (port) { await port.close(); port = null; }
+          } catch (err) {
+            console.error(err);
+          } finally {
+            isConnected = false;
+            currentPortKey = null;
+            pendingPortName = portNameInput.value.trim();
+            updateConnectUI(false);
+            updatePortInfo();
+            appendLog("sys", "Port closed.");
+            setTimeout(() => { manualDisconnect = false; }, 300);
+          }
+        }
+
+        function updateConnectUI(connected) {
+          const btn = document.getElementById("btnConnect");
+          const badge = document.getElementById("badgeStatus");
+
+          if (connected) {
+            btn.className = "danger";
+            document.getElementById("lblConnect").textContent = "Disconnect";
+            badge.classList.add("connected");
+          } else {
+            btn.className = "primary";
+            document.getElementById("lblConnect").textContent = "Connect Port";
+            badge.classList.remove("connected");
+          }
+          updateStatusText();
+        }
+
+        async function readLoop() {
+          const textDecoder = new TextDecoderStream();
+          const readableStreamClosed = port.readable.pipeTo(textDecoder.writable);
+          reader = textDecoder.readable.getReader();
+
+          try {
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              if (value) feedRx(value);
+            }
+          } catch (err) {
+            appendLog("sys", "Read error: " + err.message);
+            if (!manualDisconnect) {
+              showPortError("串口读取中断", "设备可能已被拔出，或端口被其他程序抢占。请重新插拔设备后再连接。");
+            }
+          } finally {
+            try { reader.releaseLock(); } catch (e) { /* ignore */ }
+            try { await readableStreamClosed; } catch (e) { /* ignore */ }
+
+            // The link died while we thought we were connected (USB unplugged, driver reset)
+            if (isConnected && !manualDisconnect) {
+              isConnected = false;
+              writer = null;
+              port = null;
+              currentPortKey = null;
+              updateConnectUI(false);
+              updatePortInfo();
+              showToast("Device disconnected");
+            }
+          }
+        }
+
+        window.sendTxPayload = async function(customPayload = null, customEol = null) {
+          if (!writer) {
+            showToast("Connect to a port first!");
+            return;
+          }
+
+          const payload = customPayload !== null ? customPayload : txInput.value;
+          const eolKey = customEol !== null ? customEol : document.getElementById("selTxEol").value;
+
+          let eolStr = "";
+          if (eolKey === "crlf") eolStr = "\r\n";
+          else if (eolKey === "lf") eolStr = "\n";
+          else if (eolKey === "cr") eolStr = "\r";
+
+          const fullStr = payload + eolStr;
+          const encoder = new TextEncoder();
+
+          try {
+            await writer.write(encoder.encode(fullStr));
+            appendLog("tx", payload + (eolStr ? ` [${eolKey.toUpperCase()}]` : ""));
+            // Input is intentionally kept after sending so it can be edited / re-sent
+          } catch (err) {
+            appendLog("sys", "Send Failed: " + err.message);
+            showPortError("发送失败", "写入串口失败，端口可能已断开或被占用。请重新连接。");
+          }
+        };
+
+        // -------------------- Local storage --------------------
+        function loadStorage() {
+          try {
+            savedCmds = JSON.parse(localStorage.getItem(STORAGE_CMDS_KEY)) || [
+              { id: "1", name: "AT Check", payload: "AT", eol: "crlf", checked: true },
+              { id: "2", name: "Version Query", payload: "AT+GMR", eol: "crlf", checked: true }
+            ];
+            savedGroups = JSON.parse(localStorage.getItem(STORAGE_GROUPS_KEY)) || [];
+          } catch (e) {
+            savedCmds = [];
+            savedGroups = [];
+          }
+          renderSavedCmds();
+          renderSavedGroups();
+        }
+
+        function saveStorage() {
+          localStorage.setItem(STORAGE_CMDS_KEY, JSON.stringify(savedCmds));
+          localStorage.setItem(STORAGE_GROUPS_KEY, JSON.stringify(savedGroups));
+        }
+
+        window.saveCurrentCmd = function() {
+          const name = document.getElementById("cmdNameInput").value.trim();
+          const payload = document.getElementById("cmdPayloadInput").value.trim();
+          if (!name || !payload) {
+            showToast("Provide both CMD Name and Payload!");
+            return;
+          }
+
+          savedCmds.push({ id: Date.now().toString(), name, payload, eol: "crlf", checked: true });
+          saveStorage();
+          renderSavedCmds();
+          document.getElementById("cmdNameInput").value = "";
+          document.getElementById("cmdPayloadInput").value = "";
+          showToast("Command saved!");
+        };
+
+        window.deleteCmd = function(id) {
+          savedCmds = savedCmds.filter(c => c.id !== id);
+          saveStorage();
+          renderSavedCmds();
+        };
+
+        function renderSavedCmds() {
+          const list = document.getElementById("savedCmdList");
+          list.innerHTML = "";
+
+          if (!savedCmds.length) {
+            const hint = document.createElement("div");
+            hint.className = "empty-hint";
+            hint.textContent = "No commands yet. Add one above, or import a JSON file shared by someone else.";
+            list.appendChild(hint);
+            return;
+          }
+
+          savedCmds.forEach(cmd => {
+            const item = document.createElement("div");
+            item.className = "cmd-item";
+
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = !!cmd.checked;
+            cb.addEventListener("change", function() {
+              cmd.checked = cb.checked;
+              saveStorage();
+            });
+            item.appendChild(cb);
+
+            const info = document.createElement("div");
+            info.className = "cmd-info";
+
+            const nameEl = document.createElement("div");
+            nameEl.className = "cmd-name";
+            nameEl.textContent = cmd.name;
+            nameEl.title = cmd.name;
+
+            const payEl = document.createElement("div");
+            payEl.className = "cmd-payload";
+            payEl.textContent = `${cmd.payload}  ·  ${(cmd.eol || "crlf").toUpperCase()}`;
+            payEl.title = cmd.payload;
+
+            info.appendChild(nameEl);
+            info.appendChild(payEl);
+            item.appendChild(info);
+
+            const sendBtn = document.createElement("button");
+            sendBtn.className = "small primary icon-only";
+            sendBtn.title = "Send this command";
+            sendBtn.innerHTML = '<svg width="10" height="10"><use href="#ic-send"/></svg>';
+            sendBtn.addEventListener("click", function() {
+              // Mirror the command into the TX box so it stays visible / editable
+              txInput.value = cmd.payload;
+              txInput.focus();
+              try { txInput.setSelectionRange(cmd.payload.length, cmd.payload.length); } catch (e) { /* ignore */ }
+              sendTxPayload(cmd.payload, cmd.eol);
+            });
+            item.appendChild(sendBtn);
+
+            const delBtn = document.createElement("button");
+            delBtn.className = "small danger icon-only";
+            delBtn.title = "Delete";
+            delBtn.innerHTML = '<svg width="10" height="10"><use href="#ic-trash"/></svg>';
+            delBtn.addEventListener("click", function() {
+              deleteCmd(cmd.id);
+            });
+            item.appendChild(delBtn);
+
+            list.appendChild(item);
+          });
+        }
+
+        window.toggleCmdCheck = function(id, checked) {
+          const c = savedCmds.find(x => x.id === id);
+          if (c) { c.checked = checked; saveStorage(); }
+        };
+
+        // -------------------- Groups --------------------
+        window.saveNewGroup = function() {
+          const gName = document.getElementById("groupNameInput").value.trim();
+          const delay = parseInt(document.getElementById("groupDefDelayInput").value, 10) || 300;
+          const checkedCmds = savedCmds.filter(c => c.checked);
+
+          if (!gName) { showToast("Enter Group Name!"); return; }
+          if (checkedCmds.length === 0) { showToast("Check at least one CMD on the CMDs tab!"); return; }
+
+          savedGroups.push({
+            id: Date.now().toString(),
+            name: gName,
+            delayMs: delay,
+            cmds: checkedCmds.map(c => ({ id: c.id, name: c.name, payload: c.payload, eol: c.eol, checked: true }))
+          });
+
+          saveStorage();
+          renderSavedGroups();
+          document.getElementById("groupNameInput").value = "";
+          showToast("Group created!");
+        };
+
+        window.deleteGroup = function(id) {
+          savedGroups = savedGroups.filter(g => g.id !== id);
+          saveStorage();
+          renderSavedGroups();
+        };
+
+        window.toggleGroupCollapse = function(id) {
+          const g = savedGroups.find(x => x.id === id);
+          if (!g) return;
+          g.collapsed = !g.collapsed;
+          saveStorage();
+          renderSavedGroups();
+        };
+
+        function renderSavedGroups() {
+          const list = document.getElementById("groupList");
+          list.innerHTML = "";
+
+          if (!savedGroups.length) {
+            const hint = document.createElement("div");
+            hint.className = "empty-hint";
+            hint.textContent = "No groups yet. Check some commands, then save them as a sequence.";
+            list.appendChild(hint);
+            return;
+          }
+
+          savedGroups.forEach(grp => {
+            const card = document.createElement("div");
+            card.className = "group-card" + (grp.collapsed ? " collapsed" : "");
+
+            const head = document.createElement("div");
+            head.className = "group-head";
+            head.title = grp.collapsed ? "Expand steps" : "Collapse steps";
+            head.addEventListener("click", function() { toggleGroupCollapse(grp.id); });
+
+            const chev = document.createElement("span");
+            chev.className = "group-chevron";
+            chev.textContent = grp.collapsed ? "▸" : "▾";
+            head.appendChild(chev);
+
+            const title = document.createElement("span");
+            title.style.cssText = "font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;";
+            title.textContent = grp.name;
+            title.title = grp.name;
+            const meta = document.createElement("span");
+            meta.style.cssText = "font-size:10px;color:var(--text-muted);flex-shrink:0;";
+            meta.textContent = `${grp.delayMs}ms delay · ${grp.cmds.length} steps`;
+            head.appendChild(title);
+            head.appendChild(meta);
+            card.appendChild(head);
+
+            const steps = document.createElement("div");
+            steps.className = "group-steps";
+            grp.cmds.forEach(c => {
+              const row = document.createElement("div");
+              row.className = "group-item-row";
+              const sName = document.createElement("span");
+              sName.className = "gi-name";
+              sName.textContent = c.name;
+              sName.title = c.name;
+              const sPay = document.createElement("span");
+              sPay.className = "gi-payload";
+              sPay.textContent = c.payload;
+              sPay.title = c.payload;
+              row.appendChild(sName);
+              row.appendChild(sPay);
+              steps.appendChild(row);
+            });
+            card.appendChild(steps);
+
+            const actions = document.createElement("div");
+            actions.className = "row";
+            actions.style.marginTop = "4px";
+
+            const runBtn = document.createElement("button");
+            runBtn.className = "small primary";
+            runBtn.style.flex = "1";
+            runBtn.innerHTML = '<svg width="10" height="10"><use href="#ic-play"/></svg> Run Sequence';
+            runBtn.addEventListener("click", function() { runGroup(grp.id); });
+            actions.appendChild(runBtn);
+
+            const delBtn = document.createElement("button");
+            delBtn.className = "small danger icon-only";
+            delBtn.innerHTML = '<svg width="10" height="10"><use href="#ic-trash"/></svg>';
+            delBtn.addEventListener("click", function() { deleteGroup(grp.id); });
+            actions.appendChild(delBtn);
+
+            card.appendChild(actions);
+            list.appendChild(card);
+          });
+        }
+
+        window.runGroup = async function(groupId) {
+          const grp = savedGroups.find(g => g.id === groupId);
+          if (!grp || isGroupExecuting) return;
+
+          isGroupExecuting = true;
+          abortGroupFlag = false;
+          const statusBox = document.getElementById("groupExecStatus");
+          const statusTitle = document.getElementById("execGroupTitle");
+          statusBox.style.display = "block";
+          statusTitle.textContent = `Running: ${grp.name}`;
+
+          appendLog("sys", `--- Starting Group Sequence: ${grp.name} ---`);
+
+          const startedAt = Date.now();
+          let completed = 0;
+
+          for (let i = 0; i < grp.cmds.length; i++) {
+            if (abortGroupFlag) {
+              appendLog("sys", "Group execution aborted by user.");
+              break;
+            }
+            const cmd = grp.cmds[i];
+            statusTitle.textContent = `Sending ${i + 1}/${grp.cmds.length}: ${grp.name}`;
+            await sendTxPayload(cmd.payload, cmd.eol);
+            completed++;
+
+            if (i < grp.cmds.length - 1) {
+              await new Promise(r => setTimeout(r, grp.delayMs));
+            }
+          }
+
+          if (!abortGroupFlag && completed === grp.cmds.length) {
+            // Bytes are handed to the driver before they physically leave the UART,
+            // so wait for the device to finish talking before saying "finished".
+            const anyRx = lastRxAt > startedAt;
+            statusTitle.textContent = `Waiting for device: ${grp.name}`;
+            await waitForSerialIdle(350, anyRx ? 8000 : 1200);
+          }
+
+          const label = abortGroupFlag ? "Stopped Group Sequence" : "Finished Group Sequence";
+          appendLog("sys", `--- ${label}: ${grp.name} (${completed}/${grp.cmds.length} sent) ---`);
+          isGroupExecuting = false;
+          statusBox.style.display = "none";
+        };
+
+        // Resolves when no RX byte has arrived for `idleMs`, or after `maxMs`
+        function waitForSerialIdle(idleMs, maxMs) {
+          return new Promise(resolve => {
+            const start = Date.now();
+            (function tick() {
+              if (abortGroupFlag) return resolve(false);
+              const now = Date.now();
+              if (now - start >= maxMs) return resolve(false);
+              if (now - lastRxAt >= idleMs) return resolve(true);
+              setTimeout(tick, 50);
+            })();
+          });
+        }
+
+        window.abortGroupExecution = function() {
+          abortGroupFlag = true;
+        };
+
+        // -------------------- JSON export / import --------------------
+        const VALID_EOL = ["crlf", "lf", "cr", "none"];
+
+        window.exportConfig = function() {
+          if (!savedCmds.length && !savedGroups.length) {
+            showToast("Nothing to export yet");
+            return;
+          }
+
+          const data = {
+            app: "web-serial-assistant",
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            portNicknames: portNames,
+            cmds: savedCmds,
+            groups: savedGroups
+          };
+
+          downloadFile(JSON.stringify(data, null, 2), `serial-commands-${timestampForFile(false)}.json`, "application/json");
+
+          showToast(`Exported ${savedCmds.length} commands, ${savedGroups.length} groups`);
+        };
+
+        function normalizeCmds(arr) {
+          if (!Array.isArray(arr)) return [];
+          const out = [];
+          const seen = new Set();
+
+          arr.forEach((c, i) => {
+            if (!c || typeof c !== "object") {
+              if (typeof c === "string" && c.trim()) {
+                const key = "\u0000" + c;
+                if (!seen.has(key)) {
+                  seen.add(key);
+                  out.push({ id: "imp_" + i, name: c, payload: c, eol: "crlf", checked: true });
+                }
+              }
+              return;
+            }
+            const name = String(c.name != null ? c.name : (c.title != null ? c.title : "")).trim();
+            const payload = String(c.payload != null ? c.payload : (c.cmd != null ? c.cmd : (c.command != null ? c.command : "")));
+            if (!name && !payload) return;
+
+            const key = name + "\u0000" + payload;
+            if (seen.has(key)) return;
+            seen.add(key);
+
+            out.push({
+              id: "imp_" + i + "_" + Math.random().toString(36).slice(2, 7),
+              name: name || payload,
+              payload,
+              eol: VALID_EOL.indexOf(c.eol) !== -1 ? c.eol : "crlf",
+              checked: c.checked !== false
+            });
+          });
+
+          return out;
+        }
+
+        function normalizeGroups(arr) {
+          if (!Array.isArray(arr)) return [];
+          const out = [];
+
+          arr.forEach((g, i) => {
+            if (!g || typeof g !== "object") return;
+            const name = String(g.name || `Imported group ${i + 1}`).trim();
+            const rawSteps = Array.isArray(g.cmds) ? g.cmds : (Array.isArray(g.steps) ? g.steps : []);
+            const steps = [];
+
+            rawSteps.forEach((s, j) => {
+              if (!s || typeof s !== "object") return;
+              const payload = String(s.payload != null ? s.payload : (s.cmd != null ? s.cmd : ""));
+              if (!payload) return;
+              steps.push({
+                id: "impg_" + i + "_" + j,
+                name: String(s.name || payload),
+                payload,
+                eol: VALID_EOL.indexOf(s.eol) !== -1 ? s.eol : "crlf",
+                checked: true
+              });
+            });
+
+            if (!steps.length) return;
+            out.push({
+              id: "impg_" + i,
+              name,
+              delayMs: Math.max(0, parseInt(g.delayMs != null ? g.delayMs : g.delay, 10) || 300),
+              cmds: steps
+            });
+          });
+
+          return out;
+        }
+
+        window.importConfig = async function(input) {
+          const file = input.files && input.files[0];
+          input.value = "";
+          if (!file) return;
+
+          try {
+            const raw = await file.text();
+            const data = JSON.parse(raw);
+
+            const cmds = normalizeCmds(Array.isArray(data) ? data : data.cmds);
+            const groups = Array.isArray(data) ? [] : normalizeGroups(data.groups);
+            const names = (!Array.isArray(data) && data && data.portNicknames && typeof data.portNicknames === "object")
+              ? data.portNicknames : null;
+
+            if (!cmds.length && !groups.length) {
+              showToast("No commands found in this file");
+              return;
+            }
+
+            pendingImport = { cmds, groups, names };
+
+            document.getElementById("importSummary").textContent =
+              `File: ${file.name}\nCommands: ${cmds.length}    Groups: ${groups.length}\n\n` +
+              `Merge keeps your current list and skips duplicates.\nReplace clears the current list first.`;
+
+            document.getElementById("importModal").style.display = "flex";
+          } catch (err) {
+            showToast("Invalid JSON file");
+          }
+        };
+
+        window.closeImportModal = function() {
+          pendingImport = null;
+          document.getElementById("importModal").style.display = "none";
+        };
+
+        window.applyImport = function(mode) {
+          if (!pendingImport) {
+            closeImportModal();
+            return;
+          }
+
+          const cmds = pendingImport.cmds;
+          const groups = pendingImport.groups;
+          const names = pendingImport.names;
+
+          if (mode === "replace") {
+            savedCmds = [];
+            savedGroups = [];
+          }
+
+          let addedCmds = 0;
+          let addedGroups = 0;
+          let skipped = 0;
+
+          cmds.forEach((c, i) => {
+            const dup = savedCmds.some(x => x.name === c.name && x.payload === c.payload);
+            if (dup) { skipped++; return; }
+            c.id = Date.now().toString() + "_c" + i;
+            savedCmds.push(c);
+            addedCmds++;
+          });
+
+          groups.forEach((g, i) => {
+            const sig = g.cmds.map(s => s.payload + "\u0000" + s.eol).join("|");
+            const dup = savedGroups.some(x => x.name === g.name && x.cmds.map(s => s.payload + "\u0000" + s.eol).join("|") === sig);
+            if (dup) { skipped++; return; }
+            g.id = Date.now().toString() + "_g" + i;
+            savedGroups.push(g);
+            addedGroups++;
+          });
+
+          if (names) {
+            Object.keys(names).forEach(k => {
+              const v = typeof names[k] === "string" ? names[k].trim() : "";
+              if (v && !portNames[k]) portNames[k] = v;
+            });
+            savePortNames();
+            if (isConnected && currentPortKey && portNames[currentPortKey] && !portNameInput.value.trim()) {
+              portNameInput.value = portNames[currentPortKey];
+            }
+            updateStatusText();
+            updatePortInfo();
+          }
+
+          saveStorage();
+          renderSavedCmds();
+          renderSavedGroups();
+          closeImportModal();
+
+          showToast(`Imported ${addedCmds} commands, ${addedGroups} groups` + (skipped ? ` · ${skipped} duplicates skipped` : ""));
+          if (addedCmds) switchRightTab("cmds");
+        };
+
+      })();
+    </script>
+  </body>
+  </html>
