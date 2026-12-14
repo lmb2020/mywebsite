@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07100c">
+<title>LOGO 生成 · EENOTES</title>
+<meta name="description" content="在线生成电子风 LOGO：输入呼号、选择芯片/闪电/波形图标与配色，导出 640×640 PNG。">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="tool" data-tool="logo">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" aria-label="EENOTES 首页">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+        <path d="M12 6V3M16 6V3M20 6V3M12 29v-3M16 29v-3M20 29v-3M6 12H3M6 16H3M6 20H3M29 12h-3M29 16h-3M29 20h-3" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">EENOTES</span>
+        <span class="brand-sub">ELECTRONICS · NOTES</span>
+      </span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a class="nav-link" data-nav="home" href="index.html"><span>首页</span></a>
+      <a class="nav-link" data-nav="tools" href="index.html#tools"><span>工具箱</span></a>
+      <a class="nav-link" data-nav="opensource" href="open-source.html"><span>我的开源</span></a>
+      <a class="nav-link" data-nav="notes" href="index.html#notes"><span>调试笔记</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn" id="themeMore" type="button" aria-label="主题配色" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-2 0-1-.7-1.7-1.6-2.1-.5-.2-.8-.6-.8-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-3.4-4-6.1-9-6.1z"/><circle cx="7.5" cy="11" r="1"/><circle cx="9.5" cy="7" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17" cy="9.5" r="1"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap view-page">
+  <div class="page-top">
+    <a class="back" href="index.html#tools">← 返回工具箱</a>
+    <span class="crumb">其他工具 · <b>TOOLS 07</b></span>
+  </div>
+
+  <header class="page-head">
+    <span class="kicker">TOOLS · 07</span>
+    <h1>LOGO 生成</h1>
+    <p>输入呼号或字母，选一个电路图标和配色，实时生成 640 × 640 的 PNG。适合做项目徽标、工作台头像或 PCB 丝印草稿。</p>
+  </header>
+
+  <div class="logo-shell">
+    <div class="panel">
+      <div class="panel-title"><span>参数</span><span>640 × 640</span></div>
+
+      <label class="field">
+        <span>主文字 / 呼号</span>
+        <input id="logoText" type="text" maxlength="6" value="EE" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field">
+        <span>副标题</span>
+        <input id="logoCaption" type="text" maxlength="24" value="EENOTES / LAB" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="field">
+        <span>图标</span>
+        <select id="logoIcon">
+          <option value="chip">芯片</option>
+          <option value="bolt">闪电</option>
+          <option value="wave">波形</option>
+          <option value="resistor">电阻</option>
+          <option value="none">无图标</option>
+        </select>
+      </label>
+
+      <div class="field">
+        <span>外形</span>
+        <div class="seg" id="shapeSeg">
+          <button type="button" data-shape="square" class="on"><span>方形</span></button>
+          <button type="button" data-shape="circle"><span>圆形</span></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span>背景</span>
+        <div class="seg" id="logoBgSeg">
+          <button type="button" data-bg="dark" class="on"><span>深色</span></button>
+          <button type="button" data-bg="light"><span>浅色</span></button>
+          <button type="button" data-bg="transparent"><span>透明</span></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span>主色</span>
+        <div class="swatches" id="logoSwatches">
+          <button class="swatch on" type="button" data-color="#e0a84e" style="background:#e0a84e" aria-label="铜金"></button>
+          <button class="swatch" type="button" data-color="#2fbf8f" style="background:#2fbf8f" aria-label="松石绿"></button>
+          <button class="swatch" type="button" data-color="#5b8dfa" style="background:#5b8dfa" aria-label="信号蓝"></button>
+          <button class="swatch" type="button" data-color="#e0508f" style="background:#e0508f" aria-label="品红"></button>
+          <button class="swatch" type="button" data-color="#8a5cf6" style="background:#8a5cf6" aria-label="紫罗兰"></button>
+          <button class="swatch" type="button" data-color="#e2662f" style="background:#e2662f" aria-label="橙红"></button>
+          <label class="logo-color-pick"><input type="color" id="logoColor" value="#e0a84e" aria-label="自定义主色"><span>自定义</span></label>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="randomColor" type="button"><span>随机配色</span></button>
+        <button class="btn btn-primary" id="downloadLogo" type="button"><span>下载 PNG</span></button>
+      </div>
+    </div>
+
+    <div class="preview-panel">
+      <div class="preview-stage">
+        <canvas id="logoCanvas" width="640" height="640" aria-label="LOGO 预览画布"></canvas>
+      </div>
+      <div class="preview-foot"><span>预览实时更新</span><span id="logoHint">PNG · 640 × 640</span></div>
+    </div>
+  </div>
+
+  <section class="related">
+    <h2>继续看看</h2>
+    <div class="related-grid" id="relatedTools"></div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+      </svg>
+      <span>EENOTES · 电子工程笔记与工具箱</span>
+    </span>
+    <span class="foot-meta">
+      <span>9 个工具页</span>
+      <span>纯静态 / 无追踪</span>
+      <span>© 2026</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var canvas = document.getElementById('logoCanvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var FONT = '"JetBrains Mono", "Noto Sans SC", monospace';
+  var PALETTE = ['#e0a84e', '#2fbf8f', '#5b8dfa', '#e0508f', '#8a5cf6', '#e2662f'];
+  var state = {
+    text: 'EE',
+    caption: 'EENOTES / LAB',
+    icon: 'chip',
+    shape: 'square',
+    bg: 'dark',
+    accent: '#e0a84e'
+  };
+
+  function hexA(hex, alpha) {
+    var h = String(hex).replace('#', '');
+    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+    var n = parseInt(h, 16);
+    var r = (n >> 16) & 255;
+    var g = (n >> 8) & 255;
+    var b = n & 255;
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
+
+  function roundRectPath(c, x, y, w, h, r) {
+    var radius = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + radius, y);
+    c.arcTo(x + w, y, x + w, y + h, radius);
+    c.arcTo(x + w, y + h, x, y + h, radius);
+    c.arcTo(x, y + h, x, y, radius);
+    c.arcTo(x, y, x + w, y, radius);
+    c.closePath();
+  }
+
+  function badgePath(inset) {
+    var size = 640 - inset * 2;
+    if (state.shape === 'circle') {
+      ctx.beginPath();
+      ctx.arc(320, 320, size / 2, 0, Math.PI * 2);
+    } else {
+      roundRectPath(ctx, inset, inset, size, size, 102);
+    }
+  }
+
+  function drawIcon(name, cx, cy, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (name === 'chip') {
+      var s = 46;
+      roundRectPath(ctx, cx - s, cy - s, s * 2, s * 2, 16);
+      ctx.stroke();
+      for (var i = 0; i < 4; i++) {
+        var off = -30 + i * 20;
+        ctx.beginPath(); ctx.moveTo(cx - s - 14, cy + off); ctx.lineTo(cx - s, cy + off); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + s, cy + off); ctx.lineTo(cx + s + 14, cy + off); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + off, cy - s - 14); ctx.lineTo(cx + off, cy - s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + off, cy + s); ctx.lineTo(cx + off, cy + s + 14); ctx.stroke();
+      }
+      roundRectPath(ctx, cx - 14, cy - 14, 28, 28, 6);
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    } else if (name === 'bolt') {
+      ctx.beginPath();
+      ctx.moveTo(cx + 12, cy - 52);
+      ctx.lineTo(cx - 30, cy + 8);
+      ctx.lineTo(cx - 2, cy + 8);
+      ctx.lineTo(cx - 10, cy + 52);
+      ctx.lineTo(cx + 30, cy - 10);
+      ctx.lineTo(cx + 2, cy - 10);
+      ctx.closePath();
+      ctx.fill();
+    } else if (name === 'wave') {
+      ctx.beginPath();
+      for (var j = 0; j <= 120; j++) {
+        var x = cx - 62 + j;
+        var y = cy + Math.sin((j / 120) * Math.PI * 3) * 24;
+        if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx - 62, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 58, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+    } else if (name === 'resistor') {
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(cx - 68, cy); ctx.lineTo(cx - 42, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 42, cy); ctx.lineTo(cx + 68, cy); ctx.stroke();
+      roundRectPath(ctx, cx - 42, cy - 20, 84, 40, 12);
+      ctx.stroke();
+      ctx.lineWidth = 4;
+      [-18, 0, 18].forEach(function (off) {
+        ctx.beginPath(); ctx.moveTo(cx + off, cy - 20); ctx.lineTo(cx + off, cy + 20); ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    var accent = state.accent || '#e0a84e';
+    var light = state.bg === 'light';
+    var transparent = state.bg === 'transparent';
+    var t = light
+      ? { bg: '#f4f0e5', panel: '#fbf8ee', text: '#17231d', muted: '#6c7c72', dot: 'rgba(23,35,29,.10)' }
+      : { bg: '#08120e', panel: '#0c1a14', text: '#f2f7f4', muted: '#8ea79a', dot: 'rgba(240,247,243,.07)' };
+
+    ctx.clearRect(0, 0, 640, 640);
+    if (!transparent) {
+      ctx.fillStyle = t.bg;
+      ctx.fillRect(0, 0, 640, 640);
+    }
+
+    var inset = 52;
+    badgePath(inset);
+    ctx.fillStyle = t.panel;
+    ctx.fill();
+    ctx.strokeStyle = hexA(accent, 0.9);
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    badgePath(inset + 18);
+    ctx.strokeStyle = hexA(accent, 0.18);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.save();
+    badgePath(inset);
+    ctx.clip();
+
+    if (!transparent) {
+      ctx.fillStyle = t.dot;
+      for (var x = 74; x < 574; x += 26) {
+        for (var y = 74; y < 574; y += 26) {
+          ctx.beginPath();
+          ctx.arc(x, y, 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    ctx.strokeStyle = hexA(accent, 0.24);
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(82, 542);
+    ctx.lineTo(148, 542);
+    ctx.lineTo(182, 508);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(558, 118);
+    ctx.lineTo(498, 118);
+    ctx.lineTo(464, 152);
+    ctx.stroke();
+    ctx.fillStyle = hexA(accent, 0.34);
+    ctx.beginPath(); ctx.arc(82, 542, 3.6, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(558, 118, 3.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    if (state.shape === 'square') {
+      [[94, 94], [546, 94], [94, 546], [546, 546]].forEach(function (point) {
+        ctx.beginPath();
+        ctx.arc(point[0], point[1], 7, 0, Math.PI * 2);
+        ctx.strokeStyle = hexA(accent, 0.5);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(point[0], point[1], 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = hexA(accent, 0.8);
+        ctx.fill();
+      });
+    }
+
+    if (state.icon !== 'none') drawIcon(state.icon, 320, 202, accent);
+
+    var text = (state.text || 'EE').toUpperCase();
+    var baseY = state.icon === 'none' ? 332 : 350;
+    var size = state.icon === 'none' ? 212 : 178;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    while (size > 62) {
+      ctx.font = '800 ' + size + 'px ' + FONT;
+      if (ctx.measureText(text).width <= 430) break;
+      size -= 4;
+    }
+    ctx.fillStyle = accent;
+    ctx.fillText(text, 320, baseY);
+
+    var lineY = 424;
+    ctx.strokeStyle = hexA(accent, 0.45);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(236, lineY);
+    ctx.lineTo(404, lineY);
+    ctx.stroke();
+    ctx.fillStyle = accent;
+    [236, 404].forEach(function (x2) {
+      ctx.beginPath();
+      ctx.arc(x2, lineY, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    var caption = (state.caption || '').trim();
+    if (caption) {
+      ctx.fillStyle = t.muted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      var cSize = 20;
+      while (cSize > 11) {
+        ctx.font = '500 ' + cSize + 'px ' + FONT;
+        if (ctx.measureText(caption).width <= 408) break;
+        cSize -= 1;
+      }
+      ctx.fillText(caption, 320, 472);
+    }
+
+    document.getElementById('logoHint').textContent = 'PNG · 640 × 640' + (transparent ? ' · 透明底' : '');
+  }
+
+  function syncSwatches() {
+    Array.prototype.forEach.call(document.querySelectorAll('#logoSwatches .swatch'), function (btn) {
+      btn.classList.toggle('on', btn.getAttribute('data-color').toLowerCase() === state.accent.toLowerCase());
+    });
+  }
+
+  document.getElementById('logoText').addEventListener('input', function (event) {
+    state.text = event.target.value.toUpperCase();
+    event.target.value = state.text;
+    draw();
+  });
+
+  document.getElementById('logoCaption').addEventListener('input', function (event) {
+    state.caption = event.target.value;
+    draw();
+  });
+
+  document.getElementById('logoIcon').addEventListener('change', function (event) {
+    state.icon = event.target.value;
+    draw();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#shapeSeg button'), function (btn) {
+    btn.addEventListener('click', function () {
+      state.shape = btn.getAttribute('data-shape');
+      Array.prototype.forEach.call(document.querySelectorAll('#shapeSeg button'), function (b) {
+        b.classList.toggle('on', b === btn);
+      });
+      draw();
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#logoBgSeg button'), function (btn) {
+    btn.addEventListener('click', function () {
+      state.bg = btn.getAttribute('data-bg');
+      Array.prototype.forEach.call(document.querySelectorAll('#logoBgSeg button'), function (b) {
+        b.classList.toggle('on', b === btn);
+      });
+      draw();
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('#logoSwatches .swatch'), function (btn) {
+    btn.addEventListener('click', function () {
+      state.accent = btn.getAttribute('data-color');
+      document.getElementById('logoColor').value = state.accent;
+      syncSwatches();
+      draw();
+    });
+  });
+
+  document.getElementById('logoColor').addEventListener('input', function (event) {
+    state.accent = event.target.value;
+    syncSwatches();
+    draw();
+  });
+
+  document.getElementById('randomColor').addEventListener('click', function () {
+    var index = PALETTE.indexOf(state.accent.toLowerCase());
+    var next = PALETTE[(index + 1 + Math.floor(Math.random() * (PALETTE.length - 1))) % PALETTE.length];
+    state.accent = next;
+    document.getElementById('logoColor').value = next;
+    syncSwatches();
+    draw();
+  });
+
+  document.getElementById('downloadLogo').addEventListener('click', function () {
+    canvas.toBlob(function (blob) {
+      if (!blob) return;
+      var slug = (state.text || 'eenotes').toLowerCase().replace(/[^a-z0-9-]+/g, '');
+      var link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'eenotes-' + (slug || 'logo') + '.png';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+    }, 'image/png');
+  });
+
+  draw();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>

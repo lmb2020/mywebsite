@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07100c">
+<title>我的开源 · EENOTES</title>
+<meta name="description" content="EENOTES 的嘉立创开源广场项目集合：温湿度检测仪、无线串口工具、数字示波器。新增项目只需添加一条 OSHWHub 链接。">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="opensource">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" aria-label="EENOTES 首页">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+        <path d="M12 6V3M16 6V3M20 6V3M12 29v-3M16 29v-3M20 29v-3M6 12H3M6 16H3M6 20H3M29 12h-3M29 16h-3M29 20h-3" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">EENOTES</span>
+        <span class="brand-sub">ELECTRONICS · NOTES</span>
+      </span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a class="nav-link" data-nav="home" href="index.html"><span>首页</span></a>
+      <a class="nav-link" data-nav="tools" href="index.html#tools"><span>工具箱</span></a>
+      <a class="nav-link" data-nav="opensource" href="open-source.html"><span>我的开源</span></a>
+      <a class="nav-link" data-nav="notes" href="index.html#notes"><span>调试笔记</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn" id="themeMore" type="button" aria-label="主题配色" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-2 0-1-.7-1.7-1.6-2.1-.5-.2-.8-.6-.8-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-3.4-4-6.1-9-6.1z"/><circle cx="7.5" cy="11" r="1"/><circle cx="9.5" cy="7" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17" cy="9.5" r="1"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap view-page">
+  <div class="page-top">
+    <a class="back" href="index.html">← 返回首页</a>
+    <span class="crumb">OPEN SOURCE · <b>OSHWHUB</b></span>
+  </div>
+
+  <header class="page-head osh-head">
+    <div>
+      <span class="kicker">OPEN SOURCE · 我的开源</span>
+      <h1>把做过的板子，<br><em>放到一张桌上。</em></h1>
+      <p>这里集中展示我在嘉立创开源广场开源的硬件项目。新增项目不需要改页面结构：在 <code>assets/projects.js</code> 里加一条 OSHWHub 链接，页面会自动抓取标题、简介、标签和开源协议。</p>
+    </div>
+    <div class="osh-stats" aria-label="开源项目统计">
+      <div class="osh-stat"><strong id="oshTotal">0</strong><span>个开源工程</span></div>
+      <div class="osh-stat"><strong id="oshTags">0</strong><span>个技术标签</span></div>
+      <div class="osh-stat"><strong id="oshLicense">0</strong><span>种开源协议</span></div>
+    </div>
+  </header>
+
+  <div class="osh-toolbar">
+    <div class="osh-status"><span class="dot" id="oshDot"></span><span id="oshStatus">正在读取项目…</span></div>
+    <button class="btn btn-ghost btn-sm" id="oshRefresh" type="button"><span>刷新抓取</span></button>
+  </div>
+
+  <div class="project-grid" id="projectGrid"></div>
+
+  <div class="osh-help">
+    <div class="osh-help-main">
+      <strong>新增一个开源项目</strong>
+      <p>打开 <code>assets/projects.js</code>，在数组里加一行就够：</p>
+      <pre><code>{ url: 'https://oshwhub.com/hnant/your-project' }</code></pre>
+      <p>部署到 Cloudflare Pages 后，页面会通过 <code>functions/api/oshwhub.js</code> 抓取关键信息并缓存；本地直接打开时，已填写完整字段的项目仍会正常显示。</p>
+    </div>
+    <div class="osh-help-side">
+      <span class="osh-help-label">当前数据源</span>
+      <a class="text-link" href="https://oshwhub.com/hnant" target="_blank" rel="noopener">嘉立创开源广场 · @HNanT ↗</a>
+      <span class="osh-help-label">抓取字段</span>
+      <p>标题 / 简介 / 标签 / 开源协议 / 更新时间</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+      </svg>
+      <span>EENOTES · 电子工程笔记与工具箱</span>
+    </span>
+    <span class="foot-meta">
+      <span>9 个工具页</span>
+      <span>纯静态 / 无追踪</span>
+      <span>© 2026</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/projects.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var grid = document.getElementById('projectGrid');
+  if (!grid) return;
+
+  var source = (typeof OSH_PROJECTS !== 'undefined' ? OSH_PROJECTS : []).map(function (item) {
+    return Object.assign({}, item);
+  });
+  var CACHE_KEY = 'eenotes.oshwhub.meta.v1';
+  var cache = {};
+
+  try { cache = JSON.parse(window.localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (error) { cache = {}; }
+
+  function saveCache() {
+    try { window.localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch (error) {}
+  }
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeUrl(value) {
+    try {
+      var parsed = new URL(value);
+      if (/^https?:$/.test(parsed.protocol) && /(^|\.)oshwhub\.com$/i.test(parsed.hostname)) return parsed.toString();
+    } catch (error) {}
+    return '';
+  }
+
+  function cleanTitle(value) {
+    return String(value || '')
+      .replace(/^#+[^#]{1,20}#+\s*/, '')
+      .replace(/\s*[-–—]\s*立创开源硬件平台\s*$/, '')
+      .trim();
+  }
+
+  function fallbackTitle(url) {
+    try {
+      var parts = new URL(url).pathname.split('/').filter(Boolean);
+      var slug = parts[parts.length - 1] || 'project';
+      if (/^project_/i.test(slug)) return '嘉立创开源项目';
+      return slug.replace(/[-_]+/g, ' ').replace(/\b\w/g, function (ch) { return ch.toUpperCase(); });
+    } catch (error) {
+      return '嘉立创开源项目';
+    }
+  }
+
+  function needsFetch(project) {
+    return !project.title || !project.desc || !Array.isArray(project.tags) || !project.tags.length;
+  }
+
+  function normalize(project) {
+    var merged = Object.assign({}, project);
+    if (needsFetch(merged) && cache[project.url]) {
+      merged = Object.assign(merged, cache[project.url]);
+    }
+    merged.title = cleanTitle(merged.title) || '';
+    if (!Array.isArray(merged.tags)) merged.tags = [];
+    merged.desc = merged.desc || '';
+    merged.license = merged.license || '';
+    merged.updated = merged.updated || '';
+    merged.views = merged.views || '';
+    merged.author = merged.author || '';
+    return merged;
+  }
+
+  function tagsHtml(tags) {
+    return (tags || []).slice(0, 4).map(function (tag) {
+      return '<span class="project-tag">' + esc(tag) + '</span>';
+    }).join('');
+  }
+
+  function metaHtml(project) {
+    var bits = [];
+    if (project.license) bits.push('<span>' + esc(project.license) + '</span>');
+    if (project.updated) bits.push('<span>更新 ' + esc(project.updated) + '</span>');
+    if (project.views) bits.push('<span>' + esc(project.views) + ' 浏览</span>');
+    return bits.join('');
+  }
+
+  function cardHtml(project, index) {
+    var url = safeUrl(project.url);
+    var failed = !!project.fetchError;
+    var pending = !failed && needsFetch(project);
+    var title = project.title || (pending ? '正在抓取项目信息…' : fallbackTitle(project.url));
+    var desc = project.desc || (pending ? '正在从嘉立创开源广场读取标题、简介、标签和开源协议。' : (failed ? '自动抓取未完成，点开原工程查看简介，或稍后点右上角刷新。' : '这个项目还没有填写简介，点开原工程查看详情。'));
+    var status = project.fetchError ? '<span class="project-warn">自动抓取未完成，可稍后刷新，或手动补齐 projects.js 字段</span>' : '';
+    var author = project.author ? '@' + project.author : '@hnant';
+
+    return '<article class="project-card">' +
+      '<a class="project-cover" href="' + esc(url || '#') + '" target="_blank" rel="noopener">' +
+        '<span class="project-cover-top"><span class="project-num">' + String(index + 1).padStart(2, '0') + '</span><span class="project-platform">OSHWHUB / 开源工程</span></span>' +
+        '<span class="project-cover-title">' + esc(title) + '</span>' +
+        '<span class="project-tags">' + tagsHtml(project.tags) + '</span>' +
+      '</a>' +
+      '<div class="project-body">' +
+        '<div class="project-meta">' + metaHtml(project) + '</div>' +
+        '<p class="project-desc">' + esc(desc) + '</p>' +
+        status +
+        '<div class="project-foot"><span class="project-author">' + esc(author) + '</span><a class="project-link" href="' + esc(url || '#') + '" target="_blank" rel="noopener">打开工程 <span>↗</span></a></div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function render() {
+    grid.innerHTML = source.map(function (project, index) {
+      return cardHtml(normalize(project), index);
+    }).join('');
+    updateStats();
+  }
+
+  function updateStats() {
+    var tags = {};
+    var licenses = {};
+    source.map(normalize).forEach(function (project) {
+      (project.tags || []).forEach(function (tag) { tags[tag] = true; });
+      if (project.license) licenses[project.license] = true;
+    });
+    document.getElementById('oshTotal').textContent = String(source.length);
+    document.getElementById('oshTags').textContent = String(Object.keys(tags).length);
+    document.getElementById('oshLicense').textContent = String(Object.keys(licenses).length);
+  }
+
+  function setStatus(text, state) {
+    var status = document.getElementById('oshStatus');
+    var dot = document.getElementById('oshDot');
+    if (status) status.textContent = text;
+    if (dot) {
+      dot.classList.toggle('on', state === 'ok');
+      dot.classList.toggle('warn', state === 'warn');
+    }
+  }
+
+  function fetchMeta(project) {
+    return new Promise(function (resolve) {
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 15000);
+      fetch('api/oshwhub?url=' + encodeURIComponent(project.url), {
+        headers: { 'Accept': 'application/json' },
+        signal: controller.signal
+      }).then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      }).then(function (data) {
+        clearTimeout(timer);
+        if (!data || !data.ok || !data.project) throw new Error('bad payload');
+        cache[project.url] = data.project;
+        saveCache();
+        resolve(Object.assign({}, project, data.project));
+      }).catch(function () {
+        clearTimeout(timer);
+        resolve(Object.assign({}, project, {
+          title: project.title || fallbackTitle(project.url),
+          fetchError: true
+        }));
+      });
+    });
+  }
+
+  function hydrate() {
+    var pending = source.filter(needsFetch);
+    if (!pending.length) {
+      setStatus('已加载 ' + source.length + ' 个开源工程', 'ok');
+      return;
+    }
+
+    setStatus('正在抓取 ' + pending.length + ' 个项目的信息…', 'loading');
+    Promise.all(pending.map(fetchMeta)).then(function (results) {
+      results.forEach(function (item) {
+        var index = source.findIndex(function (project) { return project.url === item.url; });
+        if (index >= 0) source[index] = item;
+      });
+      render();
+      var failed = source.filter(function (project) { return project.fetchError; }).length;
+      if (failed) {
+        setStatus('已加载 ' + source.length + ' 个项目，' + failed + ' 个抓取失败（可手动补字段）', 'warn');
+      } else {
+        setStatus('已加载 ' + source.length + ' 个开源工程，元数据已同步', 'ok');
+      }
+    });
+  }
+
+  document.getElementById('oshRefresh').addEventListener('click', function () {
+    try { window.localStorage.removeItem(CACHE_KEY); } catch (error) {}
+    window.location.reload();
+  });
+
+  render();
+  hydrate();
+})();
+</script>
+</body>
+</html>

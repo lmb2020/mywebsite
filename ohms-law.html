@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07100c">
+<title>欧姆定律 & 功率 · EENOTES</title>
+<meta name="description" content="欧姆定律计算器：已知电压、电流、电阻中的两个，求第三个与功率。三种常用组合一键切换。">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="tool" data-tool="ohms">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" aria-label="EENOTES 首页">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+        <path d="M12 6V3M16 6V3M20 6V3M12 29v-3M16 29v-3M20 29v-3M6 12H3M6 16H3M6 20H3M29 12h-3M29 16h-3M29 20h-3" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">EENOTES</span>
+        <span class="brand-sub">ELECTRONICS · NOTES</span>
+      </span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a class="nav-link" data-nav="home" href="index.html"><span>首页</span></a>
+      <a class="nav-link" data-nav="tools" href="index.html#tools"><span>工具箱</span></a>
+      <a class="nav-link" data-nav="opensource" href="open-source.html"><span>我的开源</span></a>
+      <a class="nav-link" data-nav="notes" href="index.html#notes"><span>调试笔记</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn" id="themeMore" type="button" aria-label="主题配色" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-2 0-1-.7-1.7-1.6-2.1-.5-.2-.8-.6-.8-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-3.4-4-6.1-9-6.1z"/><circle cx="7.5" cy="11" r="1"/><circle cx="9.5" cy="7" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17" cy="9.5" r="1"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap view-page">
+  <div class="page-top">
+    <a class="back" href="index.html#tools">← 返回工具箱</a>
+    <span class="crumb">计算工具 · <b>CALC 05</b></span>
+  </div>
+
+  <header class="page-head">
+    <span class="kicker">CALC · 05</span>
+    <h1>欧姆定律 & 功率</h1>
+    <p>已知电压、电流、电阻中的任意两个，求第三个与功率。三种组合一键切换，适合快速核算工作点。</p>
+  </header>
+
+  <div class="calc-grid">
+    <div class="panel calc-panel">
+      <div class="panel-title"><span>选择已知条件</span><span>V = I × R · P = V × I</span></div>
+
+      <div class="seg" id="modeSeg" style="margin-bottom:20px">
+        <button type="button" data-mode="vr" class="on"><span>电压 + 电阻</span></button>
+        <button type="button" data-mode="ir"><span>电流 + 电阻</span></button>
+        <button type="button" data-mode="vi"><span>电压 + 电流</span></button>
+      </div>
+
+      <div class="calc-fields">
+        <label class="field">
+          <span id="in1Label">电压 V（V）</span>
+          <input id="in1" type="number" step="0.1" value="12">
+        </label>
+        <label class="field">
+          <span id="in2Label">电阻 R（Ω）</span>
+          <input id="in2" type="number" step="0.1" value="1000">
+        </label>
+      </div>
+
+      <div class="calc-results">
+        <div class="calc-out">
+          <span class="label" id="out1Label">电流 I</span>
+          <span class="value accent" id="out1">12 mA</span>
+        </div>
+        <div class="calc-out">
+          <span class="label">功率 P</span>
+          <span class="value" id="out2">0.144 W</span>
+        </div>
+      </div>
+
+      <p class="calc-note" id="formulaNote">I = V / R = 12 V / 1000 Ω = 12 mA；P = V × I = 144 mW。</p>
+    </div>
+  </div>
+
+  <section class="related">
+    <h2>继续看看</h2>
+    <div class="related-grid" id="relatedTools"></div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+      </svg>
+      <span>EENOTES · 电子工程笔记与工具箱</span>
+    </span>
+    <span class="foot-meta">
+      <span>9 个工具页</span>
+      <span>纯静态 / 无追踪</span>
+      <span>© 2026</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var in1 = document.getElementById('in1');
+  var in2 = document.getElementById('in2');
+  var in1Label = document.getElementById('in1Label');
+  var in2Label = document.getElementById('in2Label');
+  var out1Label = document.getElementById('out1Label');
+  var out1 = document.getElementById('out1');
+  var out2 = document.getElementById('out2');
+  var formulaNote = document.getElementById('formulaNote');
+  var mode = 'vr';
+
+  var CONFIG = {
+    vr: {
+      in1: '电压 V（V）', in2: '电阻 R（Ω）', out1: '电流 I',
+      defaults: ['12', '1000']
+    },
+    ir: {
+      in1: '电流 I（mA）', in2: '电阻 R（Ω）', out1: '电压 V',
+      defaults: ['12', '1000']
+    },
+    vi: {
+      in1: '电压 V（V）', in2: '电流 I（mA）', out1: '电阻 R',
+      defaults: ['12', '12']
+    }
+  };
+
+  function fmt(value, digits) {
+    if (!isFinite(value)) return '—';
+    return String(Number(value.toPrecision(digits || 4)));
+  }
+
+  function ohms(value) {
+    if (!isFinite(value)) return '—';
+    if (value >= 1e6) return fmt(value / 1e6, 4) + ' MΩ';
+    if (value >= 1e3) return fmt(value / 1e3, 4) + ' kΩ';
+    return fmt(value, 4) + ' Ω';
+  }
+
+  function watts(value) {
+    if (!isFinite(value)) return '—';
+    if (value >= 1) return fmt(value, 4) + ' W';
+    if (value >= 1e-3) return fmt(value * 1000, 4) + ' mW';
+    return fmt(value * 1e6, 4) + ' µW';
+  }
+
+  function compute() {
+    var a = parseFloat(in1.value);
+    var b = parseFloat(in2.value);
+
+    if (!isFinite(a) || !isFinite(b)) {
+      out1.textContent = '—';
+      out2.textContent = '—';
+      formulaNote.textContent = '请输入两个已知量。';
+      return;
+    }
+
+    var v, i, r, p;
+
+    if (mode === 'vr') {
+      v = a; r = b;
+      if (r <= 0) { out1.textContent = '—'; out2.textContent = '—'; formulaNote.textContent = '电阻需大于 0。'; return; }
+      i = v / r; p = v * i;
+      out1.textContent = fmt(i * 1000, 4) + ' mA';
+      formulaNote.textContent = 'I = V / R = ' + fmt(v, 4) + ' V / ' + ohms(r) + ' = ' + fmt(i * 1000, 4) + ' mA；P = V × I = ' + watts(p) + '。';
+    } else if (mode === 'ir') {
+      i = a / 1000; r = b;
+      if (r <= 0) { out1.textContent = '—'; out2.textContent = '—'; formulaNote.textContent = '电阻需大于 0。'; return; }
+      v = i * r; p = v * i;
+      out1.textContent = fmt(v, 4) + ' V';
+      formulaNote.textContent = 'V = I × R = ' + fmt(a, 4) + ' mA × ' + ohms(r) + ' = ' + fmt(v, 4) + ' V；P = V × I = ' + watts(p) + '。';
+    } else {
+      v = a; i = b / 1000;
+      if (i <= 0) { out1.textContent = '—'; out2.textContent = '—'; formulaNote.textContent = '电流需大于 0。'; return; }
+      r = v / i; p = v * i;
+      out1.textContent = ohms(r);
+      formulaNote.textContent = 'R = V / I = ' + fmt(v, 4) + ' V / ' + fmt(b, 4) + ' mA = ' + ohms(r) + '；P = V × I = ' + watts(p) + '。';
+    }
+
+    out2.textContent = watts(p);
+  }
+
+  function setMode(next) {
+    mode = next;
+    var config = CONFIG[next];
+    in1Label.textContent = config.in1;
+    in2Label.textContent = config.in2;
+    out1Label.textContent = config.out1;
+    in1.value = config.defaults[0];
+    in2.value = config.defaults[1];
+    Array.prototype.forEach.call(document.querySelectorAll('#modeSeg button'), function (btn) {
+      btn.classList.toggle('on', btn.getAttribute('data-mode') === next);
+    });
+    compute();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#modeSeg button'), function (btn) {
+    btn.addEventListener('click', function () {
+      setMode(btn.getAttribute('data-mode'));
+    });
+  });
+
+  in1.addEventListener('input', compute);
+  in2.addEventListener('input', compute);
+
+  compute();
+})();
+</script>
+</body>
+</html>

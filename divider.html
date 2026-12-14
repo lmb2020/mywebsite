@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07100c">
+<title>分压 & LED 限流 · EENOTES</title>
+<meta name="description" content="电阻分压器与 LED 限流电阻计算：输出电压、电流、功耗，以及 E24 建议阻值和实际电流。">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="tool" data-tool="divider">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" aria-label="EENOTES 首页">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+        <path d="M12 6V3M16 6V3M20 6V3M12 29v-3M16 29v-3M20 29v-3M6 12H3M6 16H3M6 20H3M29 12h-3M29 16h-3M29 20h-3" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">EENOTES</span>
+        <span class="brand-sub">ELECTRONICS · NOTES</span>
+      </span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a class="nav-link" data-nav="home" href="index.html"><span>首页</span></a>
+      <a class="nav-link" data-nav="tools" href="index.html#tools"><span>工具箱</span></a>
+      <a class="nav-link" data-nav="opensource" href="open-source.html"><span>我的开源</span></a>
+      <a class="nav-link" data-nav="notes" href="index.html#notes"><span>调试笔记</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn" id="themeMore" type="button" aria-label="主题配色" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-2 0-1-.7-1.7-1.6-2.1-.5-.2-.8-.6-.8-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-3.4-4-6.1-9-6.1z"/><circle cx="7.5" cy="11" r="1"/><circle cx="9.5" cy="7" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17" cy="9.5" r="1"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap view-page">
+  <div class="page-top">
+    <a class="back" href="index.html#tools">← 返回工具箱</a>
+    <span class="crumb">计算工具 · <b>CALC 04</b></span>
+  </div>
+
+  <header class="page-head">
+    <span class="kicker">CALC · 04</span>
+    <h1>分压 & LED 限流</h1>
+    <p>两个最常用的电阻计算：电阻分压求输出电压与功耗；LED 串限流电阻，给出 E24 建议值和实际电流。</p>
+  </header>
+
+  <div class="calc-grid">
+
+    <div class="panel calc-panel">
+      <div class="panel-title"><span>电阻分压器</span><span>Vout = Vin × R2 / (R1 + R2)</span></div>
+      <div class="calc-fields">
+        <label class="field full">
+          <span>输入电压 Vin（V）</span>
+          <input id="dvVin" type="number" step="0.1" value="12">
+        </label>
+        <label class="field">
+          <span>上臂 R1</span>
+          <div class="unit-select">
+            <input id="dvR1" type="number" step="0.1" value="10">
+            <select id="dvR1Unit" aria-label="R1 单位">
+              <option value="1">Ω</option>
+              <option value="1000" selected>kΩ</option>
+              <option value="1000000">MΩ</option>
+            </select>
+          </div>
+        </label>
+        <label class="field">
+          <span>下臂 R2</span>
+          <div class="unit-select">
+            <input id="dvR2" type="number" step="0.1" value="4.7">
+            <select id="dvR2Unit" aria-label="R2 单位">
+              <option value="1">Ω</option>
+              <option value="1000" selected>kΩ</option>
+              <option value="1000000">MΩ</option>
+            </select>
+          </div>
+        </label>
+      </div>
+
+      <div class="calc-results">
+        <div class="calc-out">
+          <span class="label">输出电压 Vout</span>
+          <span class="value accent" id="dvVout">3.809 V</span>
+        </div>
+        <div class="calc-out">
+          <span class="label">分压电流 I</span>
+          <span class="value" id="dvCurrent">0.816 mA</span>
+        </div>
+        <div class="calc-out">
+          <span class="label">R1 功耗</span>
+          <span class="value" id="dvP1">6.67 mW</span>
+        </div>
+        <div class="calc-out">
+          <span class="label">R2 功耗</span>
+          <span class="value" id="dvP2">3.13 mW</span>
+        </div>
+      </div>
+      <p class="calc-note">分压器输出阻抗为 R1∥R2；接 ADC 前确认采样保持电流不会把电压拉偏，必要时加缓冲。</p>
+    </div>
+
+    <div class="panel calc-panel">
+      <div class="panel-title"><span>LED 限流电阻</span><span>R = (Vs − Vf) / If</span></div>
+      <div class="calc-fields">
+        <label class="field">
+          <span>电源电压 Vs（V）</span>
+          <input id="ledVs" type="number" step="0.1" value="5">
+        </label>
+        <label class="field">
+          <span>LED 正向压降 Vf（V）</span>
+          <input id="ledVf" type="number" step="0.1" value="2">
+        </label>
+        <label class="field full">
+          <span>目标电流 If（mA）</span>
+          <input id="ledIf" type="number" step="1" value="20">
+        </label>
+      </div>
+
+      <div class="calc-results">
+        <div class="calc-out">
+          <span class="label">计算阻值</span>
+          <span class="value accent" id="ledR">150 Ω</span>
+        </div>
+        <div class="calc-out">
+          <span class="label">E24 建议值</span>
+          <span class="value" id="ledR24">150 Ω</span>
+        </div>
+        <div class="calc-out">
+          <span class="label">实际电流</span>
+          <span class="value" id="ledI">20.00 mA</span>
+        </div>
+        <div class="calc-out">
+          <span class="label">电阻功耗</span>
+          <span class="value" id="ledP">0.060 W</span>
+        </div>
+      </div>
+      <p class="calc-note">E24 序列取不小于计算值的最近档，避免超流；功耗按 2 倍以上余量选封装，长期工作更稳。</p>
+    </div>
+
+  </div>
+
+  <section class="related">
+    <h2>继续看看</h2>
+    <div class="related-grid" id="relatedTools"></div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+      </svg>
+      <span>EENOTES · 电子工程笔记与工具箱</span>
+    </span>
+    <span class="foot-meta">
+      <span>9 个工具页</span>
+      <span>纯静态 / 无追踪</span>
+      <span>© 2026</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function fmt(value, digits) {
+    if (!isFinite(value)) return '—';
+    return String(Number(value.toPrecision(digits || 4)));
+  }
+
+  function ohms(value) {
+    if (!isFinite(value)) return '—';
+    if (value >= 1e6) return fmt(value / 1e6, 4) + ' MΩ';
+    if (value >= 1e3) return fmt(value / 1e3, 4) + ' kΩ';
+    return fmt(value, 4) + ' Ω';
+  }
+
+  function watts(value) {
+    if (!isFinite(value)) return '—';
+    if (value >= 1) return fmt(value, 3) + ' W';
+    if (value >= 1e-3) return fmt(value * 1000, 3) + ' mW';
+    return fmt(value * 1e6, 3) + ' µW';
+  }
+
+  var E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91];
+
+  function e24Above(value) {
+    if (!isFinite(value) || value <= 0) return NaN;
+    var decade = Math.pow(10, Math.floor(Math.log10(value)) - 1);
+    for (var d = 0; d < 5; d++) {
+      for (var i = 0; i < E24.length; i++) {
+        var candidate = E24[i] * decade * Math.pow(10, d);
+        if (candidate >= value) return candidate;
+      }
+    }
+    return 10 * decade * 1e5;
+  }
+
+  /* 分压器 */
+  var vin = document.getElementById('dvVin');
+  var r1 = document.getElementById('dvR1');
+  var r2 = document.getElementById('dvR2');
+  var r1Unit = document.getElementById('dvR1Unit');
+  var r2Unit = document.getElementById('dvR2Unit');
+
+  function calcDivider() {
+    var v = parseFloat(vin.value);
+    var a = parseFloat(r1.value) * parseFloat(r1Unit.value);
+    var b = parseFloat(r2.value) * parseFloat(r2Unit.value);
+    if (!isFinite(v) || !isFinite(a) || !isFinite(b) || a + b <= 0) {
+      document.getElementById('dvVout').textContent = '—';
+      document.getElementById('dvCurrent').textContent = '—';
+      document.getElementById('dvP1').textContent = '—';
+      document.getElementById('dvP2').textContent = '—';
+      return;
+    }
+    var vout = v * b / (a + b);
+    var current = v / (a + b);
+    document.getElementById('dvVout').textContent = fmt(vout, 4) + ' V';
+    document.getElementById('dvCurrent').textContent = fmt(current * 1000, 3) + ' mA';
+    document.getElementById('dvP1').textContent = watts(current * current * a);
+    document.getElementById('dvP2').textContent = watts(current * current * b);
+  }
+
+  [vin, r1, r2, r1Unit, r2Unit].forEach(function (el) {
+    el.addEventListener('input', calcDivider);
+    el.addEventListener('change', calcDivider);
+  });
+
+  /* LED 限流 */
+  var ledVs = document.getElementById('ledVs');
+  var ledVf = document.getElementById('ledVf');
+  var ledIf = document.getElementById('ledIf');
+
+  function calcLed() {
+    var vs = parseFloat(ledVs.value);
+    var vf = parseFloat(ledVf.value);
+    var currentMa = parseFloat(ledIf.value);
+
+    if (!isFinite(vs) || !isFinite(vf) || !isFinite(currentMa) || currentMa <= 0 || vs <= vf) {
+      document.getElementById('ledR').textContent = '—';
+      document.getElementById('ledR24').textContent = '—';
+      document.getElementById('ledI').textContent = '—';
+      document.getElementById('ledP').textContent = '—';
+      return;
+    }
+
+    var dropped = vs - vf;
+    var required = dropped / (currentMa / 1000);
+    var standard = e24Above(required);
+    var actual = dropped / standard;
+    var power = dropped * actual;
+
+    document.getElementById('ledR').textContent = ohms(required);
+    document.getElementById('ledR24').textContent = ohms(standard);
+    document.getElementById('ledI').textContent = fmt(actual * 1000, 3) + ' mA';
+    document.getElementById('ledP').textContent = watts(power);
+  }
+
+  [ledVs, ledVf, ledIf].forEach(function (el) {
+    el.addEventListener('input', calcLed);
+  });
+
+  calcDivider();
+  calcLed();
+})();
+</script>
+</body>
+</html>

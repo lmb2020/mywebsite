@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07100c">
+<title>波特率换算 · EENOTES</title>
+<meta name="description" content="串口波特率换算：位时间、帧时间、最大帧率与有效数据率，附常用波特率 8N1 对照表。">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="tool" data-tool="baud">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" aria-label="EENOTES 首页">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+        <path d="M12 6V3M16 6V3M20 6V3M12 29v-3M16 29v-3M20 29v-3M6 12H3M6 16H3M6 20H3M29 12h-3M29 16h-3M29 20h-3" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">EENOTES</span>
+        <span class="brand-sub">ELECTRONICS · NOTES</span>
+      </span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a class="nav-link" data-nav="home" href="index.html"><span>首页</span></a>
+      <a class="nav-link" data-nav="tools" href="index.html#tools"><span>工具箱</span></a>
+      <a class="nav-link" data-nav="opensource" href="open-source.html"><span>我的开源</span></a>
+      <a class="nav-link" data-nav="notes" href="index.html#notes"><span>调试笔记</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn" id="themeMore" type="button" aria-label="主题配色" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-2 0-1-.7-1.7-1.6-2.1-.5-.2-.8-.6-.8-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-3.4-4-6.1-9-6.1z"/><circle cx="7.5" cy="11" r="1"/><circle cx="9.5" cy="7" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17" cy="9.5" r="1"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap view-page">
+  <div class="page-top">
+    <a class="back" href="index.html#tools">← 返回工具箱</a>
+    <span class="crumb">其他工具 · <b>TOOLS 09</b></span>
+  </div>
+
+  <header class="page-head">
+    <span class="kicker">TOOLS · 09</span>
+    <h1>波特率换算</h1>
+    <p>算清一位有多宽、一帧要多久、每秒最多发多少帧，以及扣掉起始位、校验位和停止位后真正能传多少数据。</p>
+  </header>
+
+  <div class="baud-shell">
+    <div class="panel">
+      <div class="panel-title"><span>串口参数</span><span>UART</span></div>
+
+      <label class="field">
+        <span>波特率（bps）</span>
+        <input id="baudRate" type="number" min="1" step="1" value="115200" list="baudPresets">
+        <datalist id="baudPresets">
+          <option value="9600"></option>
+          <option value="19200"></option>
+          <option value="38400"></option>
+          <option value="57600"></option>
+          <option value="115200"></option>
+          <option value="230400"></option>
+          <option value="460800"></option>
+          <option value="921600"></option>
+        </datalist>
+      </label>
+
+      <div class="calc-fields">
+        <label class="field">
+          <span>数据位</span>
+          <select id="baudData">
+            <option value="8" selected>8</option>
+            <option value="7">7</option>
+            <option value="6">6</option>
+            <option value="5">5</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>停止位</span>
+          <select id="baudStop">
+            <option value="1" selected>1</option>
+            <option value="1.5">1.5</option>
+            <option value="2">2</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>校验位</span>
+        <select id="baudParity">
+          <option value="none" selected>无（None）</option>
+          <option value="even">偶校验（Even）</option>
+          <option value="odd">奇校验（Odd）</option>
+          <option value="mark">Mark（固定 1）</option>
+          <option value="space">Space（固定 0）</option>
+        </select>
+      </label>
+
+      <div class="baud-results">
+        <div class="baud-out"><span class="label">位时间</span><span class="value" id="outBitTime">8.68 µs</span></div>
+        <div class="baud-out"><span class="label">帧长</span><span class="value" id="outFrameBits">10 bit</span></div>
+        <div class="baud-out"><span class="label">帧时间</span><span class="value" id="outFrameTime">86.8 µs</span></div>
+        <div class="baud-out"><span class="label">最大帧率</span><span class="value" id="outFrameRate">11.52 kfps</span></div>
+        <div class="baud-out" style="grid-column:1/-1"><span class="label">有效数据率</span><span class="value accent" id="outPayload">11.52 kB/s</span></div>
+      </div>
+
+      <p class="calc-note" id="baudNote">8N1：1 起始位 + 8 数据位 + 1 停止位 = 10 bit/帧。</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>常用波特率对照（8N1）</span><span>10 bit / 帧</span></div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>波特率</th><th>位时间</th><th>帧时间</th><th>理论字节率</th></tr>
+          </thead>
+          <tbody id="baudTable"></tbody>
+        </table>
+      </div>
+      <p class="calc-note">理论值按 8N1 连续发送计算。实际吞吐还会被 USB 转串口缓冲、协议头尾、上位机处理速度拉低，通常按 80%–90% 估算。</p>
+    </div>
+  </div>
+
+  <section class="related">
+    <h2>继续看看</h2>
+    <div class="related-grid" id="relatedTools"></div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+      </svg>
+      <span>EENOTES · 电子工程笔记与工具箱</span>
+    </span>
+    <span class="foot-meta">
+      <span>9 个工具页</span>
+      <span>纯静态 / 无追踪</span>
+      <span>© 2026</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var rateInput = document.getElementById('baudRate');
+  var dataSelect = document.getElementById('baudData');
+  var stopSelect = document.getElementById('baudStop');
+  var paritySelect = document.getElementById('baudParity');
+  var outBitTime = document.getElementById('outBitTime');
+  var outFrameBits = document.getElementById('outFrameBits');
+  var outFrameTime = document.getElementById('outFrameTime');
+  var outFrameRate = document.getElementById('outFrameRate');
+  var outPayload = document.getElementById('outPayload');
+  var note = document.getElementById('baudNote');
+  var tableBody = document.getElementById('baudTable');
+
+  function timeText(seconds) {
+    if (!isFinite(seconds) || seconds <= 0) return '—';
+    if (seconds >= 1) return (seconds).toFixed(3) + ' s';
+    if (seconds >= 1e-3) return (seconds * 1e3).toFixed(3) + ' ms';
+    if (seconds >= 1e-6) return (seconds * 1e6).toFixed(2) + ' µs';
+    return (seconds * 1e9).toFixed(1) + ' ns';
+  }
+
+  function frameRateText(value) {
+    if (!isFinite(value)) return '—';
+    if (value >= 1e6) return (value / 1e6).toFixed(2) + ' Mfps';
+    if (value >= 1e3) return (value / 1e3).toFixed(2) + ' kfps';
+    return value.toFixed(0) + ' fps';
+  }
+
+  function byteRateText(value) {
+    if (!isFinite(value)) return '—';
+    if (value >= 1e6) return (value / 1e6).toFixed(2) + ' MB/s';
+    if (value >= 1e3) return (value / 1e3).toFixed(2) + ' kB/s';
+    return value.toFixed(0) + ' B/s';
+  }
+
+  function frameBitsFor(dataBits, parity, stopBits) {
+    return 1 + dataBits + (parity === 'none' ? 0 : 1) + stopBits;
+  }
+
+  function frameTimeFor(rate, bits) {
+    return bits / rate;
+  }
+
+  function compute() {
+    var rate = parseFloat(rateInput.value);
+    var dataBits = parseInt(dataSelect.value, 10);
+    var stopBits = parseFloat(stopSelect.value);
+    var parity = paritySelect.value;
+
+    if (!isFinite(rate) || rate <= 0) {
+      outBitTime.textContent = '—';
+      outFrameBits.textContent = '—';
+      outFrameTime.textContent = '—';
+      outFrameRate.textContent = '—';
+      outPayload.textContent = '—';
+      note.textContent = '波特率需大于 0。';
+      return;
+    }
+
+    var bits = frameBitsFor(dataBits, parity, stopBits);
+    var bitTime = 1 / rate;
+    var frameTime = frameTimeFor(rate, bits);
+    var frameRate = 1 / frameTime;
+    var payload = rate * dataBits / bits / 8;
+
+    outBitTime.textContent = timeText(bitTime);
+    outFrameBits.textContent = bits + ' bit';
+    outFrameTime.textContent = timeText(frameTime);
+    outFrameRate.textContent = frameRateText(frameRate);
+    outPayload.textContent = byteRateText(payload);
+
+    var parityName = { none: '无校验', even: '偶校验', odd: '奇校验', mark: 'Mark', space: 'Space' }[parity];
+    note.textContent = '当前帧：1 起始位 + ' + dataBits + ' 数据位 + ' + (parity === 'none' ? '0' : '1') + ' 校验位 + ' + stopBits + ' 停止位 = ' + bits + ' bit/帧（' + parityName + '）。';
+  }
+
+  function fillTable() {
+    var rates = [9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600];
+    var html = '';
+    rates.forEach(function (rate) {
+      var bits = 10;
+      var frameTime = bits / rate;
+      var bytes = rate / bits;
+      html += '<tr><td>' + rate + '</td><td>' + timeText(1 / rate) + '</td><td>' + timeText(frameTime) + '</td><td>' + byteRateText(bytes) + '</td></tr>';
+    });
+    tableBody.innerHTML = html;
+  }
+
+  [rateInput, dataSelect, stopSelect, paritySelect].forEach(function (element) {
+    element.addEventListener('input', compute);
+    element.addEventListener('change', compute);
+  });
+
+  fillTable();
+  compute();
+})();
+</script>
+</body>
+</html>

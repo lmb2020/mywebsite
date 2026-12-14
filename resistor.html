@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07100c">
+<title>色环电阻计算器 · EENOTES</title>
+<meta name="description" content="四环 / 五环色环电阻计算器：按颜色读出阻值、误差与上下限，电阻图形同步更新。">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="tool" data-tool="resistor">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" aria-label="EENOTES 首页">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+        <path d="M12 6V3M16 6V3M20 6V3M12 29v-3M16 29v-3M20 29v-3M6 12H3M6 16H3M6 20H3M29 12h-3M29 16h-3M29 20h-3" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">EENOTES</span>
+        <span class="brand-sub">ELECTRONICS · NOTES</span>
+      </span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a class="nav-link" data-nav="home" href="index.html"><span>首页</span></a>
+      <a class="nav-link" data-nav="tools" href="index.html#tools"><span>工具箱</span></a>
+      <a class="nav-link" data-nav="opensource" href="open-source.html"><span>我的开源</span></a>
+      <a class="nav-link" data-nav="notes" href="index.html#notes"><span>调试笔记</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn" id="themeMore" type="button" aria-label="主题配色" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-2 0-1-.7-1.7-1.6-2.1-.5-.2-.8-.6-.8-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-3.4-4-6.1-9-6.1z"/><circle cx="7.5" cy="11" r="1"/><circle cx="9.5" cy="7" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17" cy="9.5" r="1"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap view-page">
+  <div class="page-top">
+    <a class="back" href="index.html#tools">← 返回工具箱</a>
+    <span class="crumb">计算工具 · <b>CALC 03</b></span>
+  </div>
+
+  <header class="page-head">
+    <span class="kicker">CALC · 03</span>
+    <h1>色环电阻计算器</h1>
+    <p>选颜色，直接读阻值。支持四环与五环，误差范围一并算好。误差环通常单独隔开，从靠近它的反方向开始读。</p>
+  </header>
+
+  <div class="res-shell">
+    <div class="panel res-board">
+      <div class="res-visual">
+        <svg viewBox="0 0 440 140" role="img" aria-label="色环电阻示意图">
+          <defs>
+            <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8cca0"/>
+              <stop offset=".5" stop-color="#d4ae7c"/>
+              <stop offset="1" stop-color="#b68c57"/>
+            </linearGradient>
+            <clipPath id="bodyClip"><rect x="96" y="30" width="248" height="80" rx="34"/></clipPath>
+          </defs>
+          <line x1="8" y1="70" x2="96" y2="70" stroke="#8fa79b" stroke-width="5" stroke-linecap="round"/>
+          <line x1="344" y1="70" x2="432" y2="70" stroke="#8fa79b" stroke-width="5" stroke-linecap="round"/>
+          <rect x="96" y="30" width="248" height="80" rx="34" fill="url(#bodyGrad)"/>
+          <g clip-path="url(#bodyClip)" id="bandGroup"></g>
+          <rect x="100" y="36" width="240" height="9" rx="4.5" fill="rgba(255,255,255,.22)"/>
+          <rect x="96" y="30" width="248" height="80" rx="34" fill="none" stroke="rgba(70,50,25,.35)" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <div class="seg" id="bandCountSeg">
+        <button type="button" data-count="4" class="on"><span>四环</span></button>
+        <button type="button" data-count="5"><span>五环</span></button>
+      </div>
+
+      <div class="band-fields" id="bandFields"></div>
+      <p class="micro">金、银只用于乘数与误差；误差环为棕 / 红 / 绿 / 蓝 / 紫 / 灰 / 金 / 银之一。</p>
+    </div>
+
+    <aside class="panel res-readout">
+      <div class="panel-title"><span>读数</span><span id="resCode">4 BAND</span></div>
+      <div class="res-value" id="resValue">4.7 kΩ</div>
+      <div class="res-tol" id="resTol">±5%</div>
+      <div class="res-range" id="resRange">4.46 kΩ – 4.93 kΩ</div>
+      <div class="res-formula" id="resFormula">47 × 100 Ω</div>
+    </aside>
+  </div>
+
+  <section class="related">
+    <h2>继续看看</h2>
+    <div class="related-grid" id="relatedTools"></div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+      </svg>
+      <span>EENOTES · 电子工程笔记与工具箱</span>
+    </span>
+    <span class="foot-meta">
+      <span>9 个工具页</span>
+      <span>纯静态 / 无追踪</span>
+      <span>© 2026</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var fieldsWrap = document.getElementById('bandFields');
+  if (!fieldsWrap) return;
+
+  var COLORS = {
+    black: { name: '黑', hex: '#1c1c1c', digit: 0, mult: 1 },
+    brown: { name: '棕', hex: '#7b4a24', digit: 1, mult: 10, tol: 1 },
+    red: { name: '红', hex: '#c8342c', digit: 2, mult: 100, tol: 2 },
+    orange: { name: '橙', hex: '#e07a26', digit: 3, mult: 1e3 },
+    yellow: { name: '黄', hex: '#e8c53a', digit: 4, mult: 1e4 },
+    green: { name: '绿', hex: '#2f8f5b', digit: 5, mult: 1e5, tol: 0.5 },
+    blue: { name: '蓝', hex: '#2f63b8', digit: 6, mult: 1e6, tol: 0.25 },
+    violet: { name: '紫', hex: '#7d4fa3', digit: 7, mult: 1e7, tol: 0.1 },
+    gray: { name: '灰', hex: '#8a8f8c', digit: 8, mult: 1e8, tol: 0.05 },
+    white: { name: '白', hex: '#f0efe7', digit: 9, mult: 1e9 },
+    gold: { name: '金', hex: '#c9a227', mult: 0.1, tol: 5 },
+    silver: { name: '银', hex: '#b9bec0', mult: 0.01, tol: 10 }
+  };
+
+  var DIGITS = ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'gray', 'white'];
+  var MULTIPLIERS = DIGITS.concat(['gold', 'silver']);
+  var TOLERANCES = ['brown', 'red', 'green', 'blue', 'violet', 'gray', 'gold', 'silver'];
+  var state = { count: 4, bands: ['yellow', 'violet', 'red', 'gold'] };
+
+  function roleOf(index) {
+    if (index < state.count - 2) return 'digit';
+    if (index === state.count - 2) return 'mult';
+    return 'tol';
+  }
+
+  function roleLabel(index, role) {
+    if (role === 'digit') return '数字 ' + (index + 1);
+    if (role === 'mult') return '乘数';
+    return '误差';
+  }
+
+  function multLabel(value) {
+    if (value >= 1e6) return (value / 1e6) + 'M';
+    if (value >= 1e3) return (value / 1e3) + 'k';
+    return String(value);
+  }
+
+  function optionLabel(key, role) {
+    var color = COLORS[key];
+    if (role === 'digit') return color.name + ' · ' + color.digit;
+    if (role === 'mult') return color.name + ' · ×' + multLabel(color.mult);
+    return color.name + ' · ±' + color.tol + '%';
+  }
+
+  function formatOhm(value) {
+    if (!isFinite(value)) return '—';
+    var units = [
+      { f: 1e9, s: 'GΩ' },
+      { f: 1e6, s: 'MΩ' },
+      { f: 1e3, s: 'kΩ' },
+      { f: 1, s: 'Ω' }
+    ];
+    for (var i = 0; i < units.length; i++) {
+      if (value >= units[i].f) {
+        return String(Number((value / units[i].f).toPrecision(3))) + ' ' + units[i].s;
+      }
+    }
+    return String(Number(value.toPrecision(3))) + ' Ω';
+  }
+
+  function updateBands() {
+    var bandGroup = document.getElementById('bandGroup');
+    bandGroup.innerHTML = '';
+    var positions = state.count === 4 ? [124, 158, 192, 292] : [118, 148, 178, 208, 300];
+    var ns = 'http://www.w3.org/2000/svg';
+
+    state.bands.forEach(function (key, index) {
+      var rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('x', String(positions[index]));
+      rect.setAttribute('y', '30');
+      rect.setAttribute('width', '16');
+      rect.setAttribute('height', '80');
+      rect.setAttribute('fill', COLORS[key].hex);
+      rect.setAttribute('stroke', 'rgba(40,25,10,.35)');
+      rect.setAttribute('stroke-width', '0.6');
+      bandGroup.appendChild(rect);
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.band-dot'), function (dot) {
+      dot.style.background = COLORS[state.bands[Number(dot.getAttribute('data-band'))]].hex;
+    });
+  }
+
+  function updateReadout() {
+    var digitCount = state.count - 2;
+    var digitStr = state.bands.slice(0, digitCount).map(function (key) { return COLORS[key].digit; }).join('');
+    var mult = COLORS[state.bands[digitCount]].mult;
+    var tol = COLORS[state.bands[digitCount + 1]].tol;
+    var value = Number(digitStr) * mult;
+
+    document.getElementById('resValue').textContent = formatOhm(value);
+    document.getElementById('resTol').textContent = '±' + tol + '%';
+    document.getElementById('resRange').textContent = formatOhm(value * (1 - tol / 100)) + ' – ' + formatOhm(value * (1 + tol / 100));
+    document.getElementById('resFormula').textContent = Number(digitStr) + ' × ' + mult.toLocaleString('en-US') + ' Ω';
+    document.getElementById('resCode').textContent = state.count === 4 ? '4 BAND' : '5 BAND';
+
+    updateBands();
+  }
+
+  function buildFields() {
+    fieldsWrap.innerHTML = '';
+    for (var i = 0; i < state.count; i++) {
+      (function (index) {
+        var role = roleOf(index);
+        var field = document.createElement('label');
+        field.className = 'band-field';
+
+        var head = document.createElement('span');
+        head.className = 'band-label';
+
+        var text = document.createElement('span');
+        text.textContent = roleLabel(index, role);
+
+        var dot = document.createElement('span');
+        dot.className = 'band-dot';
+        dot.setAttribute('data-band', String(index));
+
+        head.append(text, dot);
+
+        var select = document.createElement('select');
+        select.setAttribute('data-band', String(index));
+        select.setAttribute('aria-label', roleLabel(index, role) + '颜色');
+
+        var keys = role === 'digit' ? DIGITS : role === 'mult' ? MULTIPLIERS : TOLERANCES;
+        keys.forEach(function (key) {
+          var option = document.createElement('option');
+          option.value = key;
+          option.textContent = optionLabel(key, role);
+          select.appendChild(option);
+        });
+        select.value = state.bands[index];
+        select.addEventListener('change', function () {
+          state.bands[index] = select.value;
+          updateReadout();
+        });
+
+        field.append(head, select);
+        fieldsWrap.appendChild(field);
+      })(i);
+    }
+    updateReadout();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#bandCountSeg button'), function (btn) {
+    btn.addEventListener('click', function () {
+      var count = Number(btn.getAttribute('data-count'));
+      if (count === state.count) return;
+      state.count = count;
+      state.bands = count === 4
+        ? ['yellow', 'violet', 'red', 'gold']
+        : ['brown', 'black', 'black', 'red', 'brown'];
+      Array.prototype.forEach.call(document.querySelectorAll('#bandCountSeg button'), function (b) {
+        b.classList.toggle('on', b === btn);
+      });
+      buildFields();
+    });
+  });
+
+  buildFields();
+})();
+</script>
+</body>
+</html>

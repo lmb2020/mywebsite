@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07100c">
+<title>单位换算 · EENOTES</title>
+<meta name="description" content="dBm 与 mW、dB 与电压倍数、pF / nF / µF 双向换算，输入任意一侧即时得到结果。">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="tool" data-tool="convert">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" aria-label="EENOTES 首页">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+        <path d="M12 6V3M16 6V3M20 6V3M12 29v-3M16 29v-3M20 29v-3M6 12H3M6 16H3M6 20H3M29 12h-3M29 16h-3M29 20h-3" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">EENOTES</span>
+        <span class="brand-sub">ELECTRONICS · NOTES</span>
+      </span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a class="nav-link" data-nav="home" href="index.html"><span>首页</span></a>
+      <a class="nav-link" data-nav="tools" href="index.html#tools"><span>工具箱</span></a>
+      <a class="nav-link" data-nav="opensource" href="open-source.html"><span>我的开源</span></a>
+      <a class="nav-link" data-nav="notes" href="index.html#notes"><span>调试笔记</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn" id="themeMore" type="button" aria-label="主题配色" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-2 0-1-.7-1.7-1.6-2.1-.5-.2-.8-.6-.8-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-3.4-4-6.1-9-6.1z"/><circle cx="7.5" cy="11" r="1"/><circle cx="9.5" cy="7" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17" cy="9.5" r="1"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap view-page">
+  <div class="page-top">
+    <a class="back" href="index.html#tools">← 返回工具箱</a>
+    <span class="crumb">单位换算 · <b>CONVERT 02</b></span>
+  </div>
+
+  <header class="page-head">
+    <span class="kicker">CONVERT · 02</span>
+    <h1>单位换算</h1>
+    <p>射频功率、电压增益与电容容量，输入任意一侧，另一侧实时更新。结果保留四位有效数字。</p>
+  </header>
+
+  <div class="conv-grid">
+
+    <div class="panel conv-card">
+      <div class="panel-title"><span>功率 · dBm ↔ mW</span><span>P = 10^(dBm/10)</span></div>
+      <div class="conv-row">
+        <label for="dbmIn"><span>dBm</span></label>
+        <input id="dbmIn" type="number" step="0.1" value="20">
+        <span class="unit">dBm</span>
+      </div>
+      <div class="conv-row">
+        <label for="mwIn"><span>功率</span></label>
+        <input id="mwIn" type="number" step="0.001" value="100">
+        <span class="unit">mW</span>
+      </div>
+      <div class="conv-note" id="dbmNote">20 dBm = 100 mW = 0.1 W</div>
+    </div>
+
+    <div class="panel conv-card">
+      <div class="panel-title"><span>增益 · dB ↔ 倍数</span><span>dB = 20·log₁₀(A)</span></div>
+      <div class="conv-row">
+        <label for="dbIn"><span>增益</span></label>
+        <input id="dbIn" type="number" step="0.1" value="20">
+        <span class="unit">dB</span>
+      </div>
+      <div class="conv-row">
+        <label for="ratioIn"><span>电压比</span></label>
+        <input id="ratioIn" type="number" step="0.01" value="10">
+        <span class="unit">×</span>
+      </div>
+      <div class="conv-note" id="dbNote">20 dB = ×10 电压比 = ×100 功率比</div>
+    </div>
+
+    <div class="panel conv-card">
+      <div class="panel-title"><span>电容 · pF / nF / µF</span><span>1 µF = 1 000 nF</span></div>
+      <div class="conv-row">
+        <label for="pfIn"><span>容量</span></label>
+        <input id="pfIn" type="number" step="0.1" value="1000">
+        <span class="unit">pF</span>
+      </div>
+      <div class="conv-row">
+        <label for="nfIn"><span>容量</span></label>
+        <input id="nfIn" type="number" step="0.001" value="1">
+        <span class="unit">nF</span>
+      </div>
+      <div class="conv-row">
+        <label for="ufIn"><span>容量</span></label>
+        <input id="ufIn" type="number" step="0.0001" value="0.001">
+        <span class="unit">µF</span>
+      </div>
+      <div class="conv-note" id="capNote">1000 pF = 1 nF = 0.001 µF</div>
+    </div>
+
+  </div>
+
+  <section class="related">
+    <h2>继续看看</h2>
+    <div class="related-grid" id="relatedTools"></div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+      </svg>
+      <span>EENOTES · 电子工程笔记与工具箱</span>
+    </span>
+    <span class="foot-meta">
+      <span>9 个工具页</span>
+      <span>纯静态 / 无追踪</span>
+      <span>© 2026</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var dbmIn = document.getElementById('dbmIn');
+  if (!dbmIn) return;
+
+  function fmt(value, digits) {
+    if (!isFinite(value)) return '';
+    return String(Number(value.toPrecision(digits || 4)));
+  }
+
+  var mwIn = document.getElementById('mwIn');
+  var dbmNote = document.getElementById('dbmNote');
+
+  function fromDbm() {
+    var value = parseFloat(dbmIn.value);
+    if (!isFinite(value)) {
+      mwIn.value = '';
+      dbmNote.textContent = '—';
+      return;
+    }
+    var mw = Math.pow(10, value / 10);
+    mwIn.value = fmt(mw, 5);
+    dbmNote.textContent = fmt(value) + ' dBm = ' + fmt(mw) + ' mW' + (mw >= 1000 ? ' = ' + fmt(mw / 1000) + ' W' : '');
+  }
+
+  function fromMw() {
+    var value = parseFloat(mwIn.value);
+    if (!isFinite(value) || value <= 0) {
+      dbmIn.value = '';
+      dbmNote.textContent = '功率需大于 0';
+      return;
+    }
+    var dbm = 10 * Math.log10(value);
+    dbmIn.value = fmt(dbm, 5);
+    dbmNote.textContent = fmt(dbm) + ' dBm = ' + fmt(value) + ' mW' + (value >= 1000 ? ' = ' + fmt(value / 1000) + ' W' : '');
+  }
+
+  dbmIn.addEventListener('input', fromDbm);
+  mwIn.addEventListener('input', fromMw);
+
+  var dbIn = document.getElementById('dbIn');
+  var ratioIn = document.getElementById('ratioIn');
+  var dbNote = document.getElementById('dbNote');
+
+  function fromDb() {
+    var value = parseFloat(dbIn.value);
+    if (!isFinite(value)) {
+      ratioIn.value = '';
+      dbNote.textContent = '—';
+      return;
+    }
+    var ratio = Math.pow(10, value / 20);
+    ratioIn.value = fmt(ratio, 5);
+    dbNote.textContent = fmt(value) + ' dB = ×' + fmt(ratio) + ' 电压比 = ×' + fmt(ratio * ratio) + ' 功率比';
+  }
+
+  function fromRatio() {
+    var value = parseFloat(ratioIn.value);
+    if (!isFinite(value) || value <= 0) {
+      dbIn.value = '';
+      dbNote.textContent = '倍数需大于 0';
+      return;
+    }
+    var db = 20 * Math.log10(value);
+    dbIn.value = fmt(db, 5);
+    dbNote.textContent = fmt(db) + ' dB = ×' + fmt(value) + ' 电压比 = ×' + fmt(value * value) + ' 功率比';
+  }
+
+  dbIn.addEventListener('input', fromDb);
+  ratioIn.addEventListener('input', fromRatio);
+
+  var pfIn = document.getElementById('pfIn');
+  var nfIn = document.getElementById('nfIn');
+  var ufIn = document.getElementById('ufIn');
+  var capNote = document.getElementById('capNote');
+
+  function updateCap(note) { capNote.textContent = note; }
+
+  function fromPf() {
+    var value = parseFloat(pfIn.value);
+    if (!isFinite(value)) return;
+    nfIn.value = fmt(value / 1e3, 6);
+    ufIn.value = fmt(value / 1e6, 6);
+    updateCap(fmt(value) + ' pF = ' + fmt(value / 1e3) + ' nF = ' + fmt(value / 1e6) + ' µF');
+  }
+
+  function fromNf() {
+    var value = parseFloat(nfIn.value);
+    if (!isFinite(value)) return;
+    pfIn.value = fmt(value * 1e3, 6);
+    ufIn.value = fmt(value / 1e3, 6);
+    updateCap(fmt(value * 1e3) + ' pF = ' + fmt(value) + ' nF = ' + fmt(value / 1e3) + ' µF');
+  }
+
+  function fromUf() {
+    var value = parseFloat(ufIn.value);
+    if (!isFinite(value)) return;
+    pfIn.value = fmt(value * 1e6, 6);
+    nfIn.value = fmt(value * 1e3, 6);
+    updateCap(fmt(value * 1e6) + ' pF = ' + fmt(value * 1e3) + ' nF = ' + fmt(value) + ' µF');
+  }
+
+  pfIn.addEventListener('input', fromPf);
+  nfIn.addEventListener('input', fromNf);
+  ufIn.addEventListener('input', fromUf);
+})();
+</script>
+</body>
+</html>

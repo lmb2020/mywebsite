@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07100c">
+<title>网页串口助手 · EENOTES</title>
+<meta name="description" content="基于 Web Serial API 的网页串口助手：文本与 HEX 收发、时间戳、自动滚动，数据只在浏览器与设备之间传输。">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="tool" data-tool="serial">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" aria-label="EENOTES 首页">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+        <path d="M12 6V3M16 6V3M20 6V3M12 29v-3M16 29v-3M20 29v-3M6 12H3M6 16H3M6 20H3M29 12h-3M29 16h-3M29 20h-3" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">EENOTES</span>
+        <span class="brand-sub">ELECTRONICS · NOTES</span>
+      </span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a class="nav-link" data-nav="home" href="index.html"><span>首页</span></a>
+      <a class="nav-link" data-nav="tools" href="index.html#tools"><span>工具箱</span></a>
+      <a class="nav-link" data-nav="opensource" href="open-source.html"><span>我的开源</span></a>
+      <a class="nav-link" data-nav="notes" href="index.html#notes"><span>调试笔记</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn" id="themeMore" type="button" aria-label="主题配色" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-2 0-1-.7-1.7-1.6-2.1-.5-.2-.8-.6-.8-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-3.4-4-6.1-9-6.1z"/><circle cx="7.5" cy="11" r="1"/><circle cx="9.5" cy="7" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17" cy="9.5" r="1"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap view-page">
+  <div class="page-top">
+    <a class="back" href="index.html#tools">← 返回工具箱</a>
+    <span class="crumb">串口调试 · <b>SERIAL 01</b></span>
+  </div>
+
+  <header class="page-head">
+    <span class="kicker">SERIAL · 01</span>
+    <h1>网页串口助手</h1>
+    <p>基于 Web Serial API 的串口终端：选择端口、收发数据、文本与 HEX 双模式。数据只在浏览器与设备之间传输，不经过服务器。</p>
+  </header>
+
+  <div class="file-notice" id="fileNotice" hidden>
+    <span>!</span>
+    <span><strong>本地文件模式：</strong>浏览器不允许 <code>file://</code> 页面访问串口。请在本文件夹执行 <code>python -m http.server 8000</code>，然后打开 <code>http://localhost:8000/serial.html</code>。</span>
+  </div>
+
+  <div class="serial-shell">
+    <aside class="panel serial-side">
+      <div class="panel-title"><span>连接设置</span><span>8-N-1</span></div>
+
+      <label class="field">
+        <span>波特率</span>
+        <select id="baudRate">
+          <option value="9600">9600</option>
+          <option value="19200">19200</option>
+          <option value="38400">38400</option>
+          <option value="57600">57600</option>
+          <option value="115200" selected>115200</option>
+          <option value="230400">230400</option>
+          <option value="460800">460800</option>
+          <option value="921600">921600</option>
+        </select>
+      </label>
+
+      <div class="field">
+        <span>发送换行</span>
+        <div class="seg" id="newlineSeg">
+          <button type="button" data-nl="none" class="on"><span>无</span></button>
+          <button type="button" data-nl="lf"><span>LF</span></button>
+          <button type="button" data-nl="crlf"><span>CRLF</span></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span>接收显示</span>
+        <div class="seg" id="viewSeg">
+          <button type="button" data-view="text" class="on"><span>文本</span></button>
+          <button type="button" data-view="hex"><span>HEX</span></button>
+        </div>
+      </div>
+
+      <label class="check"><input type="checkbox" id="optTimestamp" checked><span>显示时间戳</span></label>
+      <label class="check"><input type="checkbox" id="optAutoscroll" checked><span>自动滚动</span></label>
+
+      <button class="btn btn-primary btn-block" id="connectBtn" type="button"><span id="connectLabel">连接串口</span></button>
+      <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">未连接 · 等待选择端口</span></div>
+      <p class="micro">需要 Chrome / Edge 桌面版，页面须在 HTTPS 或 localhost 下打开。若端口选择框没有弹出，请确认不是预览窗口，并尝试新标签页。</p>
+    </aside>
+
+    <div class="console" id="console">
+      <div class="console-bar">
+        <span class="term-label">TERMINAL</span>
+        <span class="counters">
+          <span class="counter"><span class="c-label">RX</span><span class="c-val" id="rxCount">0</span></span>
+          <span class="counter"><span class="c-label">TX</span><span class="c-val" id="txCount">0</span></span>
+        </span>
+        <button class="btn-mini" id="clearBtn" type="button">清空</button>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="send-row">
+        <input id="sendInput" type="text" placeholder="输入内容，回车发送" autocomplete="off" spellcheck="false">
+        <label class="check"><input type="checkbox" id="hexSend"><span>HEX</span></label>
+        <button class="btn btn-primary btn-sm" id="sendBtn" type="button"><span>发送</span></button>
+      </div>
+    </div>
+  </div>
+  <p class="serial-note">HEX 发送支持 <code>AA 55 01 0D</code> 与连续写法 <code>AA55010D</code>；文本模式会按"发送换行"设置追加结尾。</p>
+
+  <section class="related">
+    <h2>继续看看</h2>
+    <div class="related-grid" id="relatedTools"></div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+      </svg>
+      <span>EENOTES · 电子工程笔记与工具箱</span>
+    </span>
+    <span class="foot-meta">
+      <span>9 个工具页</span>
+      <span>纯静态 / 无追踪</span>
+      <span>© 2026</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var $$ = function (selector) { return Array.prototype.slice.call(document.querySelectorAll(selector)); };
+
+  var logEl = $('log');
+  if (!logEl) return;
+
+  var consoleEl = $('console');
+  var baudSel = $('baudRate');
+  var connectBtn = $('connectBtn');
+  var connectLabel = $('connectLabel');
+  var statusDot = $('statusDot');
+  var statusText = $('statusText');
+  var sendInput = $('sendInput');
+  var sendBtn = $('sendBtn');
+  var hexSend = $('hexSend');
+  var clearBtn = $('clearBtn');
+  var optAutoscroll = $('optAutoscroll');
+  var optTimestamp = $('optTimestamp');
+
+  if (location.protocol === 'file:') $('fileNotice').hidden = false;
+
+  var port = null;
+  var reader = null;
+  var keepReading = false;
+  var connected = false;
+  var rxBytes = 0;
+  var txBytes = 0;
+  var decoder = new TextDecoder();
+  var rxBuf = '';
+  var flushTimer = null;
+  var viewMode = 'text';
+  var newline = 'none';
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function stamp() {
+    var d = new Date();
+    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  function setCounters() {
+    $('rxCount').textContent = rxBytes;
+    $('txCount').textContent = txBytes;
+  }
+
+  function addLog(kind, message) {
+    var line = document.createElement('div');
+    line.className = 'log-line ' + kind;
+
+    var time = document.createElement('span');
+    time.className = 'log-time';
+    time.textContent = stamp();
+
+    var dir = document.createElement('span');
+    dir.className = 'log-dir';
+    dir.textContent = kind === 'rx' ? 'RX' : kind === 'tx' ? 'TX' : 'SYS';
+
+    var msg = document.createElement('span');
+    msg.className = 'log-msg';
+    msg.textContent = message;
+
+    line.append(time, dir, msg);
+    logEl.appendChild(line);
+
+    if (optAutoscroll.checked) logEl.scrollTop = logEl.scrollHeight;
+    while (logEl.childElementCount > 2000) logEl.removeChild(logEl.firstChild);
+  }
+
+  function setConnectedUI(on) {
+    statusDot.classList.toggle('on', on);
+    statusText.textContent = on ? '已连接 · 可收发数据' : '未连接 · 等待选择端口';
+    connectLabel.textContent = on ? '断开串口' : '连接串口';
+    connectBtn.classList.toggle('connected', on);
+    baudSel.disabled = on;
+  }
+
+  function bytesToHex(bytes) {
+    return Array.from(bytes, function (b) { return b.toString(16).toUpperCase().padStart(2, '0'); }).join(' ');
+  }
+
+  function parseHexInput(text) {
+    var cleaned = text.replace(/0x/gi, '').replace(/[\s,;:_-]+/g, '');
+    if (!cleaned || !/^[0-9a-fA-F]+$/.test(cleaned) || cleaned.length % 2 !== 0) return null;
+    var out = [];
+    for (var i = 0; i < cleaned.length; i += 2) {
+      out.push(parseInt(cleaned.slice(i, i + 2), 16));
+    }
+    return out;
+  }
+
+  function handleRx(chunk) {
+    rxBytes += chunk.length;
+    setCounters();
+
+    if (viewMode === 'hex') {
+      addLog('rx', bytesToHex(chunk));
+      return;
+    }
+
+    rxBuf += decoder.decode(chunk, { stream: true });
+    var parts = rxBuf.split(/\r?\n/);
+    rxBuf = parts.pop();
+    parts.forEach(function (part) {
+      if (part.length) addLog('rx', part);
+    });
+
+    if (flushTimer) clearTimeout(flushTimer);
+    flushTimer = setTimeout(function () {
+      if (rxBuf) {
+        addLog('rx', rxBuf);
+        rxBuf = '';
+      }
+      flushTimer = null;
+    }, 140);
+  }
+
+  async function readLoop() {
+    while (port && port.readable && keepReading) {
+      reader = port.readable.getReader();
+      try {
+        while (keepReading) {
+          var result = await reader.read();
+          if (result.done) break;
+          if (result.value) handleRx(result.value);
+        }
+      } catch (err) {
+        if (keepReading) addLog('sys', '读取中断：' + (err && err.message ? err.message : err));
+      } finally {
+        try { reader.releaseLock(); } catch (err) { /* ignore */ }
+        reader = null;
+      }
+      if (!keepReading) break;
+    }
+
+    if (keepReading) {
+      keepReading = false;
+      connected = false;
+      port = null;
+      setConnectedUI(false);
+      addLog('sys', '串口已断开');
+    }
+  }
+
+  async function connect() {
+    if (!('serial' in navigator)) {
+      addLog('sys', '当前浏览器或环境不支持 Web Serial，请在新标签页用 Chrome / Edge 打开。');
+      return;
+    }
+    try {
+      var selected = await navigator.serial.requestPort();
+      var baud = Number(baudSel.value) || 115200;
+      await selected.open({ baudRate: baud });
+      port = selected;
+      connected = true;
+      keepReading = true;
+      decoder = new TextDecoder();
+      rxBuf = '';
+      setConnectedUI(true);
+      addLog('sys', '已连接 · ' + baud + ' bps · 8-N-1');
+      readLoop();
+    } catch (err) {
+      addLog('sys', '连接失败：' + (err && err.message ? err.message : '未知错误'));
+    }
+  }
+
+  async function disconnect() {
+    keepReading = false;
+    if (flushTimer) {
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
+    if (rxBuf) {
+      addLog('rx', rxBuf);
+      rxBuf = '';
+    }
+    try { if (reader) await reader.cancel(); } catch (err) { /* ignore */ }
+    await new Promise(function (resolve) { setTimeout(resolve, 40); });
+    try { if (port) await port.close(); } catch (err) { /* ignore */ }
+    port = null;
+    reader = null;
+    connected = false;
+    setConnectedUI(false);
+    addLog('sys', '已断开串口');
+  }
+
+  async function send() {
+    if (!connected || !port || !port.writable) {
+      addLog('sys', '请先连接串口。');
+      return;
+    }
+    var raw = sendInput.value;
+    if (raw === '') return;
+
+    var payload;
+    if (hexSend.checked) {
+      var bytes = parseHexInput(raw);
+      if (!bytes) {
+        addLog('sys', 'HEX 格式有误，示例：AA 55 01 0D');
+        return;
+      }
+      payload = new Uint8Array(bytes);
+    } else {
+      var suffix = newline === 'lf' ? '\n' : newline === 'crlf' ? '\r\n' : '';
+      payload = new TextEncoder().encode(raw + suffix);
+    }
+
+    try {
+      var writer = port.writable.getWriter();
+      await writer.write(payload);
+      writer.releaseLock();
+    } catch (err) {
+      addLog('sys', '发送失败：' + (err && err.message ? err.message : err));
+      return;
+    }
+
+    txBytes += payload.length;
+    setCounters();
+    addLog('tx', hexSend.checked ? bytesToHex(payload) : raw);
+    sendInput.value = '';
+  }
+
+  connectBtn.addEventListener('click', function () {
+    if (connected) disconnect();
+    else connect();
+  });
+
+  sendBtn.addEventListener('click', send);
+  sendInput.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      send();
+    }
+  });
+
+  clearBtn.addEventListener('click', function () {
+    logEl.innerHTML = '';
+    rxBytes = 0;
+    txBytes = 0;
+    rxBuf = '';
+    if (flushTimer) {
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
+    setCounters();
+  });
+
+  optTimestamp.addEventListener('change', function () {
+    consoleEl.classList.toggle('no-time', !optTimestamp.checked);
+  });
+
+  $$('#newlineSeg button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      newline = btn.getAttribute('data-nl');
+      $$('#newlineSeg button').forEach(function (b) { b.classList.toggle('on', b === btn); });
+    });
+  });
+
+  $$('#viewSeg button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      viewMode = btn.getAttribute('data-view');
+      $$('#viewSeg button').forEach(function (b) { b.classList.toggle('on', b === btn); });
+    });
+  });
+
+  addLog('sys', '终端就绪 · 选择端口开始收发');
+  if (!('serial' in navigator)) {
+    statusText.textContent = '当前环境不支持 Web Serial';
+    addLog('sys', '当前环境不支持 Web Serial，请在新标签页用 Chrome / Edge 桌面版打开。');
+  }
+})();
+</script>
+</body>
+</html>

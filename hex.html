@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07100c">
+<title>HEX / ASCII 转换 · EENOTES</title>
+<meta name="description" content="文本与 HEX 双向转换，按 UTF-8 编码，显示字节数，适合串口调试时核对数据。">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="tool" data-tool="hex">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" aria-label="EENOTES 首页">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+        <path d="M12 6V3M16 6V3M20 6V3M12 29v-3M16 29v-3M20 29v-3M6 12H3M6 16H3M6 20H3M29 12h-3M29 16h-3M29 20h-3" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">EENOTES</span>
+        <span class="brand-sub">ELECTRONICS · NOTES</span>
+      </span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a class="nav-link" data-nav="home" href="index.html"><span>首页</span></a>
+      <a class="nav-link" data-nav="tools" href="index.html#tools"><span>工具箱</span></a>
+      <a class="nav-link" data-nav="opensource" href="open-source.html"><span>我的开源</span></a>
+      <a class="nav-link" data-nav="notes" href="index.html#notes"><span>调试笔记</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn" id="themeMore" type="button" aria-label="主题配色" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-2 0-1-.7-1.7-1.6-2.1-.5-.2-.8-.6-.8-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-3.4-4-6.1-9-6.1z"/><circle cx="7.5" cy="11" r="1"/><circle cx="9.5" cy="7" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17" cy="9.5" r="1"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap view-page">
+  <div class="page-top">
+    <a class="back" href="index.html#tools">← 返回工具箱</a>
+    <span class="crumb">其他工具 · <b>TOOLS 08</b></span>
+  </div>
+
+  <header class="page-head">
+    <span class="kicker">TOOLS · 08</span>
+    <h1>HEX / ASCII 转换</h1>
+    <p>文本与 HEX 双向转换，按 UTF-8 编码。串口调试时核对报文、拼 AT 指令或确认中文占几个字节，都用得上。</p>
+  </header>
+
+  <div class="panel" style="margin-bottom:18px">
+    <div class="seg" id="hexModeSeg" aria-label="转换方向">
+      <button type="button" data-mode="encode" class="on"><span>文本 → HEX</span></button>
+      <button type="button" data-mode="decode"><span>HEX → 文本</span></button>
+    </div>
+  </div>
+
+  <div class="hex-grid">
+    <div class="panel hex-panel">
+      <div class="panel-title"><span id="hexInTitle">输入文本</span><span id="hexInCount">0 字符</span></div>
+      <textarea id="hexIn" spellcheck="false" autocomplete="off" placeholder="输入要转换的文本，例如：AT+VER?">AT+VER?</textarea>
+      <div class="hex-bar">
+        <button class="btn btn-ghost btn-sm" id="hexClear" type="button"><span>清空</span></button>
+        <button class="btn btn-ghost btn-sm" id="hexSwap" type="button"><span>对调输入输出</span></button>
+      </div>
+    </div>
+
+    <div class="panel hex-panel">
+      <div class="panel-title"><span id="hexOutTitle">HEX 输出</span><span id="hexOutCount">0 字节</span></div>
+      <div class="hex-output" id="hexOut" aria-live="polite"></div>
+      <div class="hex-bar">
+        <span class="hex-count" id="hexHint">空格分隔，每字节两位</span>
+        <button class="btn btn-primary btn-sm" id="hexCopy" type="button"><span>复制结果</span></button>
+      </div>
+    </div>
+  </div>
+
+  <section class="related">
+    <h2>继续看看</h2>
+    <div class="related-grid" id="relatedTools"></div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+      </svg>
+      <span>EENOTES · 电子工程笔记与工具箱</span>
+    </span>
+    <span class="foot-meta">
+      <span>9 个工具页</span>
+      <span>纯静态 / 无追踪</span>
+      <span>© 2026</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+  var input = document.getElementById('hexIn');
+  var output = document.getElementById('hexOut');
+  var inTitle = document.getElementById('hexInTitle');
+  var outTitle = document.getElementById('hexOutTitle');
+  var inCount = document.getElementById('hexInCount');
+  var outCount = document.getElementById('hexOutCount');
+  var hint = document.getElementById('hexHint');
+  var mode = 'encode';
+
+  var encoder = new TextEncoder();
+  var decoder = new TextDecoder('utf-8');
+
+  function toHex(text) {
+    var bytes = encoder.encode(text);
+    var parts = [];
+    for (var i = 0; i < bytes.length; i++) {
+      parts.push(bytes[i].toString(16).toUpperCase().padStart(2, '0'));
+    }
+    return parts.join(' ');
+  }
+
+  function cleanHex(text) {
+    return text.replace(/0x/gi, '').replace(/[^0-9a-fA-F]/g, '');
+  }
+
+  function fromHex(text) {
+    var clean = cleanHex(text);
+    if (clean.length % 2 !== 0) clean = clean.slice(0, -1);
+    var bytes = new Uint8Array(clean.length / 2);
+    for (var i = 0; i < bytes.length; i++) {
+      bytes[i] = parseInt(clean.substr(i * 2, 2), 16);
+    }
+    return decoder.decode(bytes);
+  }
+
+  function byteLength(text) {
+    return encoder.encode(text).length;
+  }
+
+  function render() {
+    var value = input.value;
+
+    if (mode === 'encode') {
+      output.textContent = toHex(value);
+      inCount.textContent = value.length + ' 字符 / ' + byteLength(value) + ' 字节';
+      outCount.textContent = byteLength(value) + ' 字节';
+      hint.textContent = 'UTF-8 编码 · 空格分隔，每字节两位';
+    } else {
+      var clean = cleanHex(value);
+      var odd = clean.length % 2 !== 0;
+      output.textContent = fromHex(value);
+      inCount.textContent = Math.floor(clean.length / 2) + ' 字节' + (odd ? '（末位半字节已忽略）' : '');
+      outCount.textContent = output.textContent.length + ' 字符 / ' + byteLength(output.textContent) + ' 字节';
+      hint.textContent = odd ? 'HEX 位数应为偶数，末位半字节已忽略' : '支持空格、逗号、0x 前缀';
+    }
+  }
+
+  function setMode(next) {
+    mode = next;
+    Array.prototype.forEach.call(document.querySelectorAll('#hexModeSeg button'), function (btn) {
+      btn.classList.toggle('on', btn.getAttribute('data-mode') === next);
+    });
+
+    if (next === 'encode') {
+      inTitle.textContent = '输入文本';
+      outTitle.textContent = 'HEX 输出';
+      input.placeholder = '输入要转换的文本，例如：AT+VER?';
+      input.style.fontFamily = '';
+      input.value = 'AT+VER?';
+    } else {
+      inTitle.textContent = '输入 HEX';
+      outTitle.textContent = '文本输出';
+      input.placeholder = '输入 HEX，例如：41 54 2B 56 45 52 3F';
+      input.style.fontFamily = 'var(--mono)';
+      input.value = '41 54 2B 56 45 52 3F 0D 0A';
+    }
+
+    render();
+  }
+
+  input.addEventListener('input', render);
+
+  Array.prototype.forEach.call(document.querySelectorAll('#hexModeSeg button'), function (btn) {
+    btn.addEventListener('click', function () {
+      setMode(btn.getAttribute('data-mode'));
+    });
+  });
+
+  document.getElementById('hexClear').addEventListener('click', function () {
+    input.value = '';
+    render();
+    input.focus();
+  });
+
+  document.getElementById('hexSwap').addEventListener('click', function () {
+    var previous = output.textContent;
+    if (!previous) return;
+    input.value = previous;
+    setMode(mode === 'encode' ? 'decode' : 'encode');
+    input.value = previous;
+    render();
+  });
+
+  document.getElementById('hexCopy').addEventListener('click', function () {
+    var text = output.textContent;
+    if (!text) return;
+    var button = this;
+    var done = function () {
+      var label = button.querySelector('span');
+      var old = label.textContent;
+      label.textContent = '已复制';
+      setTimeout(function () { label.textContent = old; }, 1400);
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {});
+    } else {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy'); done(); } catch (error) {}
+      area.remove();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

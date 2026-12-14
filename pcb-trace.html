@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07100c">
+<title>PCB 铜厚 / 线宽 / 电流 · EENOTES</title>
+<meta name="description" content="按 IPC-2221 计算 PCB 走线宽度：输入电流、铜厚、允许温升，得到最小线宽、电阻、压降与功耗。">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="tool" data-tool="pcb-trace">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" aria-label="EENOTES 首页">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+        <path d="M12 6V3M16 6V3M20 6V3M12 29v-3M16 29v-3M20 29v-3M6 12H3M6 16H3M6 20H3M29 12h-3M29 16h-3M29 20h-3" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">EENOTES</span>
+        <span class="brand-sub">ELECTRONICS · NOTES</span>
+      </span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a class="nav-link" data-nav="home" href="index.html"><span>首页</span></a>
+      <a class="nav-link" data-nav="tools" href="index.html#tools"><span>工具箱</span></a>
+      <a class="nav-link" data-nav="opensource" href="open-source.html"><span>我的开源</span></a>
+      <a class="nav-link" data-nav="notes" href="index.html#notes"><span>调试笔记</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn" id="themeMore" type="button" aria-label="主题配色" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-2 0-1-.7-1.7-1.6-2.1-.5-.2-.8-.6-.8-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-3.4-4-6.1-9-6.1z"/><circle cx="7.5" cy="11" r="1"/><circle cx="9.5" cy="7" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17" cy="9.5" r="1"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap view-page">
+  <div class="page-top">
+    <a class="back" href="index.html#tools">← 返回工具箱</a>
+    <span class="crumb">计算工具 · <b>CALC 06</b></span>
+  </div>
+
+  <header class="page-head">
+    <span class="kicker">CALC · 06</span>
+    <h1>PCB 铜厚 / 线宽 / 电流</h1>
+    <p>按 IPC-2221 由电流、铜厚和允许温升反推最小走线宽度，同时估算这段走线的电阻、压降和功耗。画电源板之前先算一遍，比事后飞线踏实。</p>
+  </header>
+
+  <div class="calc-grid">
+    <div class="panel calc-panel">
+      <div class="panel-title"><span>走线条件</span><span>IPC-2221</span></div>
+
+      <div class="calc-fields">
+        <label class="field">
+          <span>负载电流 I（A）</span>
+          <input id="trCurrent" type="number" min="0.01" step="0.1" value="3">
+        </label>
+        <label class="field">
+          <span>铜厚</span>
+          <select id="trCopper">
+            <option value="0.5">0.5 oz ≈ 17.5 µm</option>
+            <option value="1" selected>1 oz ≈ 35 µm</option>
+            <option value="2">2 oz ≈ 70 µm</option>
+            <option value="3">3 oz ≈ 105 µm</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>允许温升 ΔT（°C）</span>
+          <input id="trTemp" type="number" min="1" step="1" value="10">
+        </label>
+        <label class="field">
+          <span>走线长度 L（mm）</span>
+          <input id="trLength" type="number" min="0" step="1" value="20">
+        </label>
+      </div>
+
+      <div class="field">
+        <span>走线层</span>
+        <div class="seg" id="trLayer">
+          <button type="button" data-layer="external" class="on"><span>外层 / 表铜</span></button>
+          <button type="button" data-layer="internal"><span>内层</span></button>
+        </div>
+      </div>
+
+      <p class="calc-note">外层散热条件更好，同样温升允许更窄的线；内层夹在板材里，按更保守的系数计算。</p>
+    </div>
+
+    <div class="panel calc-panel">
+      <div class="panel-title"><span>计算结果</span><span id="trLayerLabel">EXTERNAL</span></div>
+
+      <div class="calc-results">
+        <div class="calc-out" style="grid-column:1/-1">
+          <span class="label">最小走线宽度</span>
+          <span class="value accent" id="trWidth">—</span>
+          <span class="calc-sub" id="trWidthMil">—</span>
+        </div>
+        <div class="calc-out">
+          <span class="label">建议宽度（+20%）</span>
+          <span class="value" id="trSuggest">—</span>
+        </div>
+        <div class="calc-out">
+          <span class="label">走线电阻</span>
+          <span class="value" id="trR">—</span>
+        </div>
+        <div class="calc-out">
+          <span class="label">电压降</span>
+          <span class="value" id="trDrop">—</span>
+        </div>
+        <div class="calc-out">
+          <span class="label">走线功耗</span>
+          <span class="value" id="trPower">—</span>
+        </div>
+      </div>
+
+      <p class="calc-note" id="trNote">IPC-2221 外部层：A = (I / (0.048 × ΔT^0.44))^(1/0.725)，宽度 = A / 铜厚（mil）。</p>
+    </div>
+  </div>
+
+  <div class="panel calc-panel" style="margin-top:18px">
+    <div class="panel-title"><span>画板时别只看计算值</span><span>DESIGN NOTES</span></div>
+    <ul class="calc-list">
+      <li><strong>10°C 温升是常用起点</strong>，不是唯一标准。密闭外壳、连接器附近、长时间满载要留更多余量。</li>
+      <li><strong>铺铜和镀锡能显著增加载流</strong>，但焊盘、过孔、连接器往往是更早发热的瓶颈，别只加宽走线。</li>
+      <li><strong>压降比温升更致命时</strong>，先按允许压降反推电阻，再决定线宽；低压大电流尤其如此。</li>
+      <li>关键产品建议做<strong>温升实测</strong>，并用 20%–30% 余量覆盖工艺与铜厚公差。</li>
+    </ul>
+  </div>
+
+  <section class="related">
+    <h2>继续看看</h2>
+    <div class="related-grid" id="relatedTools"></div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+      </svg>
+      <span>EENOTES · 电子工程笔记与工具箱</span>
+    </span>
+    <span class="foot-meta">
+      <span>9 个工具页</span>
+      <span>纯静态 / 无追踪</span>
+      <span>© 2026</span>
+    </span>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var currentInput = document.getElementById('trCurrent');
+  var copperSelect = document.getElementById('trCopper');
+  var tempInput = document.getElementById('trTemp');
+  var lengthInput = document.getElementById('trLength');
+  var layerSeg = document.getElementById('trLayer');
+  var layerLabel = document.getElementById('trLayerLabel');
+  var widthOut = document.getElementById('trWidth');
+  var widthMilOut = document.getElementById('trWidthMil');
+  var suggestOut = document.getElementById('trSuggest');
+  var rOut = document.getElementById('trR');
+  var dropOut = document.getElementById('trDrop');
+  var powerOut = document.getElementById('trPower');
+  var note = document.getElementById('trNote');
+  var layer = 'external';
+
+  function number(value) {
+    if (!isFinite(value)) return '—';
+    if (value >= 1000) return value.toFixed(0);
+    if (value >= 100) return value.toFixed(1);
+    if (value >= 10) return value.toFixed(2);
+    if (value >= 1) return value.toFixed(2);
+    if (value >= 0.1) return value.toFixed(3);
+    return value.toFixed(4);
+  }
+
+  function widthText(mm) {
+    if (!isFinite(mm)) return '—';
+    return (mm < 0.1 ? mm.toFixed(3) : mm.toFixed(2)) + ' mm';
+  }
+
+  function compute() {
+    var current = parseFloat(currentInput.value);
+    var oz = parseFloat(copperSelect.value);
+    var deltaT = parseFloat(tempInput.value);
+    var length = parseFloat(lengthInput.value);
+
+    var k = layer === 'external' ? 0.048 : 0.024;
+    layerLabel.textContent = layer === 'external' ? 'EXTERNAL' : 'INTERNAL';
+
+    if (!isFinite(current) || current <= 0 || !isFinite(deltaT) || deltaT <= 0 || !isFinite(length) || length < 0) {
+      [widthOut, widthMilOut, suggestOut, rOut, dropOut, powerOut].forEach(function (node) { node.textContent = '—'; });
+      note.textContent = '电流与温升需大于 0，长度不能为负。';
+      return;
+    }
+
+    var areaMil2 = Math.pow(current / (k * Math.pow(deltaT, 0.44)), 1 / 0.725);
+    var thicknessMil = oz * 1.378;
+    var thicknessMm = oz * 0.035;
+    var widthMil = areaMil2 / thicknessMil;
+    var widthMm = widthMil * 0.0254;
+
+    var suggestMm = Math.max(widthMm * 1.2, widthMm + 0.05);
+    suggestMm = Math.ceil(suggestMm / 0.05) * 0.05;
+
+    var areaM2 = (widthMm / 1000) * (thicknessMm / 1000);
+    var resistance = 1.72e-8 * (length / 1000) / areaM2;
+    var drop = current * resistance;
+    var power = current * current * resistance;
+
+    widthOut.textContent = widthText(widthMm);
+    widthMilOut.textContent = widthMil.toFixed(1) + ' mil · ' + (oz * 35).toFixed(1) + ' µm 铜厚';
+    suggestOut.textContent = widthText(suggestMm);
+    rOut.textContent = resistance >= 1 ? resistance.toFixed(2) + ' Ω' : (resistance * 1000).toFixed(2) + ' mΩ';
+    dropOut.textContent = drop >= 1 ? drop.toFixed(2) + ' V' : (drop * 1000).toFixed(1) + ' mV';
+    powerOut.textContent = power >= 1 ? power.toFixed(2) + ' W' : (power * 1000).toFixed(1) + ' mW';
+
+    note.textContent = '按 ' + (layer === 'external' ? '外层' : '内层') + ' k=' + k + '、ΔT=' + deltaT + '°C 计算：最小 ' +
+      widthText(widthMm) + '（' + widthMil.toFixed(1) + ' mil），' + length + ' mm 走线约 ' +
+      (resistance * 1000).toFixed(2) + ' mΩ，压降 ' + (drop * 1000).toFixed(1) + ' mV，功耗 ' + (power * 1000).toFixed(1) + ' mW。';
+  }
+
+  [currentInput, copperSelect, tempInput, lengthInput].forEach(function (element) {
+    element.addEventListener('input', compute);
+    element.addEventListener('change', compute);
+  });
+
+  Array.prototype.forEach.call(layerSeg.querySelectorAll('button'), function (button) {
+    button.addEventListener('click', function () {
+      layer = button.getAttribute('data-layer');
+      Array.prototype.forEach.call(layerSeg.querySelectorAll('button'), function (item) {
+        item.classList.toggle('on', item === button);
+      });
+      compute();
+    });
+  });
+
+  compute();
+})();
+</script>
+</body>
+</html>
