@@ -38,6 +38,14 @@ const TOOLS = [
     icon: 'divider',
     href: 'divider.html'
   },
+   {
+    id: 'logo',
+    title: 'LOGO 生成',
+    desc: '输入呼号或字母，挑一个电路图标和配色，实时生成 640 × 640 的 PNG 徽标。',
+    cat: '其他工具',
+    icon: 'logo',
+    href: 'logo.html'
+  },
   {
     id: 'ohms',
     title: '欧姆定律 & 功率',
@@ -54,6 +62,14 @@ const TOOLS = [
     icon: 'pcb',
     href: 'pcb-trace.html'
   },
+   {
+    id: 'serial',
+    title: '网页串口助手',
+    desc: 'Web Serial 收发终端：文本 / HEX 双模式、时间戳、自动滚动，选好端口就能对话。',
+    cat: '串口调试',
+    icon: 'terminal',
+    href: 'serial.html'
+  },
   {
     id: 'logo',
     title: 'LOGO 生成',
@@ -69,6 +85,14 @@ const TOOLS = [
     cat: '其他工具',
     icon: 'code',
     href: 'hex.html'
+  },
+   {
+    id: 'logo',
+    title: 'LOGO 生成',
+    desc: '输入呼号或字母，挑一个电路图标和配色，实时生成 640 × 640 的 PNG 徽标。',
+    cat: '其他工具',
+    icon: 'logo',
+    href: 'logo.html'
   }
 ];
 
