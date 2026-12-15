@@ -32,5 +32,7 @@ const OSH_PROJECTS = [
     license: 'GPL 3.0',
     updated: '2024-04-03',
     views: '370'
-  }
+  },
+   {
+    url: 'https://oshwhub.com/hnant/digital-simple-oscilloscope-based-on-gd32e203'}
 ];
