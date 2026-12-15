@@ -54,7 +54,7 @@
     <div class="hero-copy">
       <span class="eyebrow">PAI-TOOLS · 电子工程工作台</span>
       <h1>记下电路，<br><em>也记下为什么。</em></h1>
-      <p class="lede">EENOTES 是给电子工程师的静态笔记本与工具箱：串口收发、单位换算、电阻与走线计算、LOGO 生成与编码转换，每个工具都是独立页面，打开就能用。</p>
+      <p class="lede">PAI-TOOLS 电子工程师的百宝箱：串口收发、单位换算、电阻与走线计算、LOGO 生成与编码转换，每个工具都是独立页面，打开就能用。</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="serial.html"  target="_blank">
           <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h12v7H2zM4 12v2M8 12v2M12 12v2M5 8h2M9 8h2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -62,17 +62,17 @@
         </a>
         <a class="btn btn-ghost" href="#tools"><span>浏览工具箱</span></a>
       </div>
-      <ul class="hero-meta">
+      <ul class="hero-meta"><!--
         <li><span>9 个独立工具页</span></li>
         <li><span>6 篇调试笔记</span></li>
-        <li><span>深 / 浅色可切换</span></li>
+        <li><span>深 / 浅色可切换</span></li>-->
       </ul>
     </div>
 
     <div class="hero-art">
-      <span class="art-tag">REV 2.1 / 9 TOOLS</span>
+      <span class="art-tag">REV 1.1</span>
       <div class="board-frame">
-        <svg viewBox="0 0 560 470" role="img" aria-label="EENOTES 电路板示意图：中央 MCU、走线、LED 与串口排针">
+        <svg viewBox="0 0 560 470" role="img" aria-label="PAI-TOOLS 电路板示意图：中央 MCU、走线、LED 与串口排针">
           <defs>
             <pattern id="dotGrid" width="22" height="22" patternUnits="userSpaceOnUse">
               <circle cx="1.5" cy="1.5" r="1.2" fill="rgba(160,210,190,.09)"/>
@@ -179,7 +179,7 @@
           </g>
         </svg>
         <div class="board-caption">
-          <span>PCB · EENOTES / REV 2.1</span>
+          <span>Sin(X)/X / REV 1.1</span>
           <span>FR4 · 4 LAYER · 1.6 mm</span>
         </div>
       </div>
@@ -191,8 +191,10 @@
     <div class="section-top">
       <div class="section-head">
         <span class="kicker">// 01 · TOOLBOX</span>
-        <h2>九个工具，分成四类</h2>
+        <h2>实用工具</h2>
+        <!--
         <p>按类别筛选，左右滑动浏览。每个工具都是独立页面，地址可以直接收藏或发给同事。</p>
+        -->
       </div>
       <div class="track-controls" aria-hidden="true">
         <button class="track-btn" id="toolsPrev" type="button" aria-label="向左滚动">←</button>
@@ -202,23 +204,25 @@
 
     <div class="filter-row" id="toolFilters" aria-label="工具分类筛选"></div>
     <div class="tool-track" id="toolTrack"></div>
+    <!--
     <p class="scroll-hint">左右滑动 / 拖动查看全部 9 个工具，或点击上方分类筛选</p>
-
-    <noscript><p class="inline-help">工具卡片由 JavaScript 渲染，请启用 JavaScript 后刷新。</p></noscript>
+    -->
+    <noscript><!--<p class="inline-help">工具卡片由 JavaScript 渲染，请启用 JavaScript 后刷新。</p>--></noscript>
   </section>
 
   <!-- ================= 调试笔记 ================= -->
   <section class="section" id="notes">
     <div class="section-head">
       <span class="kicker">// 02 · FIELD NOTES</span>
-      <h2>六篇来自调试台的短笔记</h2>
-      <p>短、具体、可执行——每篇都能在五分钟内读完。点击卡片展开全文。</p>
+      <h2>调试笔记</h2>
+      <p><!--短、具体、可执行——每篇都能在五分钟内读完。点击卡片展开全文。--></p>
     </div>
     <div class="note-grid" id="noteGrid"></div>
-
+    <!--
     <div class="inline-help">
       <strong>想自己加内容？</strong> 工具和笔记都由 <code>assets/data.js</code> 驱动：在 <code>TOOLS</code> 里复制一条工具记录（再新建对应的 html 页面），或在 <code>NOTES</code> 里复制一条笔记，刷新首页即可出现。
     </div>
+    -->
   </section>
 
 </main>
@@ -230,12 +234,12 @@
         <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
         <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
       </svg>
-      <span>EENOTES · 电子工程笔记与工具箱</span>
+      <span>PAI-TOOLS · 电子工程百宝箱</span>
     </span>
     <span class="foot-meta">
-      <span>9 个工具页</span>
+      <span><!--9 个工具页--></span>
       <span>纯静态 / 无追踪</span>
-      <span>© 2026</span>
+      <span>PAI © 2026</span>
     </span>
   </div>
 </footer>
