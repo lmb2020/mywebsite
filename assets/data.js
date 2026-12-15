@@ -69,14 +69,6 @@ const TOOLS = [
     cat: '其他工具',
     icon: 'code',
     href: 'hex.html'
-  },
-  {
-    id: 'baud',
-    title: '波特率换算',
-    desc: '波特率换算位时间、帧时间与每秒吞吐，附常用速率对照表，调试前先心里有数。',
-    cat: '其他工具',
-    icon: 'baud',
-    href: 'baud.html'
   }
 ];
 
