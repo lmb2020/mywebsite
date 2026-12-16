@@ -247,3 +247,10 @@ const NOTES = [
     `
   }
 ];
+const onToolClick = (tool) => {
+  if (tool.target === '_blank') {
+    window.open(tool.href, '_blank');
+  } else {
+    location.assign(tool.href);
+  }
+};
