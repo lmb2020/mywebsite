@@ -175,7 +175,7 @@
   syncThemeUI();
 
   /* ---------------- 工具卡片 ---------------- */
-  f  /* ---------------- 工具卡片 ---------------- */
+  /* ---------------- 工具卡片 ---------------- */
   function toolCardHTML(tool, index) {
     var attrs = ' href="' + tool.href + '" data-cat="' + tool.cat + '"';
     if (tool.target) {
