@@ -12,7 +12,8 @@ const TOOLS = [
     desc: 'Web Serial 收发终端：文本 / HEX 双模式、时间戳、自动滚动，选好端口就能对话。',
     cat: '串口调试',
     icon: 'terminal',
-    href: 'serial.html'
+    href: 'serial.html',
+    target: '_blank'
   },
   {
     id: 'convert',
@@ -20,7 +21,8 @@ const TOOLS = [
     desc: 'dBm ↔ mW、dB ↔ 电压倍数、pF / nF / µF，输入任意一侧，另一侧立即更新。',
     cat: '单位换算',
     icon: 'swap',
-    href: 'convert.html'
+    href: 'convert.html',
+    target: '_blank'
   },
   {
     id: 'resistor',
@@ -28,7 +30,8 @@ const TOOLS = [
     desc: '四环 / 五环按颜色读值，误差范围与电阻图形同步更新，不必再背色码表。',
     cat: '计算工具',
     icon: 'resistor',
-    href: 'resistor.html'
+    href: 'resistor.html',
+    target: '_blank'
   },
   {
     id: 'divider',
@@ -36,7 +39,8 @@ const TOOLS = [
     desc: '电阻分压一次算清输出电压、电流与功耗；LED 串阻给出 E24 建议值和实际电流。',
     cat: '计算工具',
     icon: 'divider',
-    href: 'divider.html'
+    href: 'divider.html',
+    target: '_blank'
   },
    {
     id: 'logo',
@@ -44,7 +48,8 @@ const TOOLS = [
     desc: '输入呼号或字母，挑一个电路图标和配色，实时生成 640 × 640 的 PNG 徽标。',
     cat: '其他工具',
     icon: 'logo',
-    href: 'logo.html'
+    href: 'logo.html',
+    target: '_blank'
   },
   {
     id: 'ohms',
@@ -52,7 +57,8 @@ const TOOLS = [
     desc: '电压、电流、电阻、功率互算，三种已知条件组合，输入完直接出结果。',
     cat: '计算工具',
     icon: 'formula',
-    href: 'ohms-law.html'
+    href: 'ohms-law.html',
+    target: '_blank'
   },
   {
     id: 'pcb-trace',
@@ -60,7 +66,8 @@ const TOOLS = [
     desc: '按 IPC-2221 由电流、铜厚和允许温升反推最小走线宽度，并估算电阻、压降与功耗。',
     cat: '计算工具',
     icon: 'pcb',
-    href: 'pcb-trace.html'
+    href: 'pcb-trace.html',
+    target: '_blank'
   },
    {
     id: 'serial',
@@ -68,7 +75,8 @@ const TOOLS = [
     desc: 'Web Serial 收发终端：文本 / HEX 双模式、时间戳、自动滚动，选好端口就能对话。',
     cat: '串口调试',
     icon: 'terminal',
-    href: 'serial.html'
+    href: 'serial.html',
+    target: '_blank'
   },
   {
     id: 'logo',
@@ -76,7 +84,8 @@ const TOOLS = [
     desc: '输入呼号或字母，挑一个电路图标和配色，实时生成 640 × 640 的 PNG 徽标。',
     cat: '其他工具',
     icon: 'logo',
-    href: 'logo.html'
+    href: 'logo.html',
+    target: '_blank'
   },
   {
     id: 'hex',
@@ -84,7 +93,8 @@ const TOOLS = [
     desc: '文本与 HEX 字节双向转换，UTF-8 中文不乱码，字节数统计与一键复制。',
     cat: '其他工具',
     icon: 'code',
-    href: 'hex.html'
+    href: 'hex.html',
+    target: '_blank'
   },
    {
     id: 'logo',
@@ -92,7 +102,8 @@ const TOOLS = [
     desc: '输入呼号或字母，挑一个电路图标和配色，实时生成 640 × 640 的 PNG 徽标。',
     cat: '其他工具',
     icon: 'logo',
-    href: 'logo.html'
+    href: 'logo.html',
+    target: '_blank'
   }
 ];
 
