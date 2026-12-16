@@ -175,13 +175,14 @@
   syncThemeUI();
 
   /* ---------------- 工具卡片 ---------------- */
+  f  /* ---------------- 工具卡片 ---------------- */
   function toolCardHTML(tool, index) {
-   var attrs = ' href="' + tool.href + '" data-cat="' + tool.cat + '"';
+    var attrs = ' href="' + tool.href + '" data-cat="' + tool.cat + '"';
     if (tool.target) {
       attrs += ' target="' + tool.target + '"';
       if (tool.target === '_blank') attrs += ' rel="noopener"';
     }
-    return '<a class="tool-card" href="' + tool.href + '" data-cat="' + tool.cat + '">' +
+    return '<a class="tool-card"' + attrs + '>' +
       '<span class="tool-top">' +
         '<span class="tool-icon">' + iconSvg(tool.icon) + '</span>' +
         '<span class="tool-meta"><span class="tool-cat">' + tool.cat + '</span>' +
@@ -192,6 +193,7 @@
       '<span class="tool-foot"><span>打开工具</span><span class="arrow">→</span></span>' +
       '</a>';
   }
+}
 
   function initToolbox() {
     var track = $('#toolTrack');
