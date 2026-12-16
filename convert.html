@@ -1,250 +1,878 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07100c">
-<title>单位换算 · EENOTES</title>
-<meta name="description" content="dBm 与 mW、dB 与电压倍数、pF / nF / µF 双向换算，输入任意一侧即时得到结果。">
-<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
-<script src="assets/theme.js"></script>
-<link rel="stylesheet" href="assets/style.css">
-</head>
-<body data-page="tool" data-tool="convert">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAI-TOOLS · 电子工程换算台</title>
+<style>
+:root{
+  --bg:#f1f4f8; --panel:#ffffff; --panel-2:#f5f7fb; --line:#e3e8ef;
+  --text:#17202a; --muted:#55606f; --faint:#8d97a5;
+  --accent:#2f6fd0; --accent-soft:#e7effc;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --shadow:0 2px 10px rgba(20,40,70,.06);
+}
+.dark{
+  --bg:#0c1117; --panel:#141b24; --panel-2:#1a222d; --line:#26303c;
+  --text:#e8edf3; --muted:#a7b1bf; --faint:#6b7686;
+  --accent:#5b9bff; --accent-soft:#1c304c; --shadow:0 2px 10px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.45}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text)}
+::placeholder{color:var(--faint)}
 
-<header class="site-nav">
-  <div class="nav-inner">
-    <a class="brand" href="index.html" aria-label="EENOTES 首页">
-      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
-        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
-        <path d="M12 6V3M16 6V3M20 6V3M12 29v-3M16 29v-3M20 29v-3M6 12H3M6 16H3M6 20H3M29 12h-3M29 16h-3M29 20h-3" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
-      </svg>
-      <span class="brand-text">
-        <span class="brand-name">EENOTES</span>
-        <span class="brand-sub">ELECTRONICS · NOTES</span>
-      </span>
-    </a>
-    <nav class="nav-links" id="navLinks" aria-label="主导航">
-      <a class="nav-link" data-nav="home" href="index.html"><span>首页</span></a>
-      <a class="nav-link" data-nav="tools" href="index.html#tools"><span>工具箱</span></a>
-      <a class="nav-link" data-nav="opensource" href="open-source.html"><span>我的开源</span></a>
-      <a class="nav-link" data-nav="notes" href="index.html#notes"><span>调试笔记</span></a>
-    </nav>
-    <div class="nav-actions">
-      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色">
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
-      </button>
-      <button class="icon-btn" id="themeMore" type="button" aria-label="主题配色" aria-haspopup="true" aria-expanded="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-2 0-1-.7-1.7-1.6-2.1-.5-.2-.8-.6-.8-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-3.4-4-6.1-9-6.1z"/><circle cx="7.5" cy="11" r="1"/><circle cx="9.5" cy="7" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17" cy="9.5" r="1"/></svg>
-      </button>
-      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
-      </button>
+/* ===== sticky header ===== */
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-in{max-width:1720px;margin:0 auto;padding:8px 14px 6px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;flex:none}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.brand b{font-size:14px;letter-spacing:.4px;display:block;line-height:1.1}
+.brand span{font-size:10px;color:var(--faint)}
+.search{flex:1;min-width:120px;max-width:320px;position:relative}
+.search input{width:100%;height:32px;padding:0 10px 0 30px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);opacity:.45}
+.tbtn{height:32px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:12px;white-space:nowrap}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.tbtn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.jumps{max-width:1720px;margin:0 auto;padding:0 14px 7px;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+.jumps::-webkit-scrollbar{display:none}
+.jumps button{flex:none;font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);white-space:nowrap}
+.jumps button:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ===== board (masonry columns) ===== */
+.board-wrap{max-width:1720px;margin:0 auto;padding:12px 14px 60px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(390px,1fr));gap:14px;align-items:start}
+.tool{display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:11px 13px;box-shadow:var(--shadow);scroll-margin-top:112px}
+.tool.hide{display:none}
+.t-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.t-ic{width:29px;height:29px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:700;flex:none}
+.t-title{font-size:13.5px;font-weight:700;line-height:1.2;display:block}
+.t-sub{font-size:10.5px;color:var(--faint);line-height:1.3;display:block}
+.t-act{margin-left:auto;display:flex;gap:4px;flex:none}
+.t-act button{font-size:11px;padding:3px 7px;border:1px solid var(--line);border-radius:7px;color:var(--muted)}
+.t-act button:hover{border-color:var(--accent);color:var(--accent)}
+.t-act button.del:hover{border-color:#d93a3a;color:#d93a3a}
+
+/* ===== inputs ===== */
+.inrow{display:flex;gap:6px;margin-bottom:7px;align-items:center}
+.inp{flex:1;min-width:0;height:33px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2)}
+.inp:focus{outline:none;border-color:var(--accent);background:var(--panel)}
+.sel{height:33px;padding:0 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);max-width:104px;flex:none}
+.sel:focus{outline:none;border-color:var(--accent)}
+textarea.inp{height:auto;padding:6px 9px;resize:vertical;line-height:1.45;min-height:48px}
+.lbl{font-size:11px;color:var(--faint);flex:none}
+
+/* ===== result tiles ===== */
+.res{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.r{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:5px 8px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);text-align:left;min-width:0;transition:.12s}
+.r:hover{border-color:var(--accent);background:var(--accent-soft)}
+.rn{font-size:10.5px;color:var(--faint);display:flex;justify-content:space-between;width:100%;gap:4px;line-height:1.25;white-space:nowrap;overflow:hidden}
+.rn span{overflow:hidden;text-overflow:ellipsis}
+.rn i{font-style:normal;font-family:var(--mono);flex:none}
+.rv{font-family:var(--mono);font-size:12.5px;font-weight:600;line-height:1.35;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== seg / chips ===== */
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}
+.seg button{font-size:11px;padding:3px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);line-height:1.4}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips button{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:7px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted)}
+.chips button:hover{border-color:var(--accent);color:var(--accent)}
+.chips button.on{border-color:var(--accent);color:var(--accent)}
+
+/* ===== sub sections ===== */
+.sub{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.subh{font-size:10.5px;color:var(--faint);margin-bottom:5px;display:flex;justify-content:space-between;gap:8px}
+.out{font-family:var(--mono);font-size:12px;padding:6px 9px;border-radius:9px;background:var(--panel-2);border:1px solid var(--line);word-break:break-all;min-height:30px;line-height:1.5;cursor:pointer}
+.out.hl{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:600}
+.frm{margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:1px}
+.frm span{font-family:var(--mono);font-size:10.3px;color:var(--faint);line-height:1.42}
+
+/* ===== base bits ===== */
+.bits{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:5px}
+.bit{height:21px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;border-radius:5px;background:var(--panel-2);border:1px solid var(--line);color:var(--faint)}
+.bit.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ===== ASCII bytes ===== */
+.bytes{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-height:42px;max-height:92px;overflow:auto;align-content:flex-start}
+#asciiOut{min-height:54px;max-height:120px;overflow:auto}
+#baseBin{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#capCodeOut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc{display:flex;flex-direction:column;align-items:center;padding:3px 6px;border-radius:7px;border:1px solid var(--line);background:var(--panel-2);font-family:var(--mono);line-height:1.3;min-width:40px}
+.bc b{font-size:11px;color:var(--accent);font-weight:600}
+.bc em{font-style:normal;font-size:9.5px;color:var(--faint)}
+.bc s{text-decoration:none;font-size:12px}
+
+/* ===== resistor ===== */
+.cc-svg{display:block;width:100%;margin:0 0 7px}
+.brow{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.bidx{width:36px;font-size:10.5px;color:var(--faint);flex:none}
+.bsw{width:22px;height:15px;border-radius:4px;border:1px solid var(--line);flex:none}
+.brow select{flex:1;min-width:0;height:27px;border:1px solid var(--line);border-radius:7px;background:var(--panel-2);font-size:11.5px;padding:0 3px}
+.bmeta{width:74px;font-size:10px;color:var(--faint);font-family:var(--mono);text-align:right;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero{font-family:var(--mono);font-size:18px;font-weight:700;text-align:center;padding:4px 0 1px;word-break:break-all}
+.hero-sub{text-align:center;font-size:11px;color:var(--muted);margin-bottom:5px}
+
+/* ===== AWG table ===== */
+.tblw{max-height:196px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:11px;font-family:var(--mono)}
+.tbl th,.tbl td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--line)}
+.tbl th{position:sticky;top:0;background:var(--panel-2);color:var(--faint);font-weight:600;z-index:1}
+.tbl td:first-child,.tbl th:first-child{text-align:left}
+.tbl tr.on td{color:var(--accent);font-weight:700;background:var(--accent-soft)}
+
+/* ===== modal editor ===== */
+.mask{position:fixed;inset:0;background:rgba(5,10,18,.55);display:none;align-items:flex-start;justify-content:center;z-index:80;padding:26px 12px;overflow:auto}
+.mask.open{display:flex}
+.dlg{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.dlg h3{font-size:15px;margin-bottom:10px}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:9px}
+.fld label{font-size:11px;color:var(--faint)}
+.fld input,.fld textarea{height:33px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2)}
+.fld textarea{height:auto;padding:6px 9px;resize:vertical}
+.urow{display:flex;gap:5px;margin-bottom:5px}
+.urow input{height:31px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);min-width:0}
+.urow .un{flex:1.2}.urow .us{flex:.9}.urow .uf{flex:.8}
+.urow .ux{width:28px;height:31px;border:1px solid var(--line);border-radius:8px;color:var(--faint);flex:none}
+.urow .ux:hover{border-color:#d93a3a;color:#d93a3a}
+.dlg-err{color:#d93a3a;font-size:11.5px;min-height:16px;margin:2px 0 6px}
+.dlg-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+.dbtn{height:32px;padding:0 13px;border-radius:9px;border:1px solid var(--line);font-size:12.5px}
+.dbtn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.dbtn.del{color:#d93a3a;margin-left:auto}
+.hint{font-size:11px;color:var(--faint);line-height:1.6;margin-top:8px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:7px 14px;border-radius:9px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+.toast.show{opacity:1}
+@media(max-width:560px){
+  .board-wrap{padding:10px 10px 50px}
+  .top-in{padding:7px 10px 5px}
+  .jumps{padding:0 10px 6px}
+  .search{order:5;max-width:none;flex-basis:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="mark">P</div>
+      <div><b>PAI-TOOLS</b><span>电子工程换算台</span></div>
     </div>
+    <div class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="kw" type="text" placeholder="搜索工具…" autocomplete="off">
+    </div>
+    <button class="tbtn pri" id="addBtn">＋ 自定义换算</button>
+    <button class="tbtn" id="themeBtn" title="切换深浅色">☾</button>
   </div>
+  <div class="jumps" id="jumps"></div>
 </header>
 
-<main class="wrap view-page">
-  <div class="page-top">
-    <a class="back" href="index.html#tools">← 返回工具箱</a>
-    <span class="crumb">单位换算 · <b>CONVERT 02</b></span>
-  </div>
+<div class="board-wrap">
+  <div class="board" id="board"></div>
+</div>
 
-  <header class="page-head">
-    <span class="kicker">CONVERT · 02</span>
-    <h1>单位换算</h1>
-    <p>射频功率、电压增益与电容容量，输入任意一侧，另一侧实时更新。结果保留四位有效数字。</p>
-  </header>
-
-  <div class="conv-grid">
-
-    <div class="panel conv-card">
-      <div class="panel-title"><span>功率 · dBm ↔ mW</span><span>P = 10^(dBm/10)</span></div>
-      <div class="conv-row">
-        <label for="dbmIn"><span>dBm</span></label>
-        <input id="dbmIn" type="number" step="0.1" value="20">
-        <span class="unit">dBm</span>
-      </div>
-      <div class="conv-row">
-        <label for="mwIn"><span>功率</span></label>
-        <input id="mwIn" type="number" step="0.001" value="100">
-        <span class="unit">mW</span>
-      </div>
-      <div class="conv-note" id="dbmNote">20 dBm = 100 mW = 0.1 W</div>
+<!-- 自定义工具编辑弹窗 -->
+<div class="mask" id="mask">
+  <div class="dlg">
+    <h3 id="dlgTitle">添加换算工具</h3>
+    <div class="fld"><label>工具名称 *</label><input id="edName" placeholder="如：压力换算"></div>
+    <div class="inrow">
+      <div class="fld" style="flex:1"><label>基准单位名称 *</label><input id="edBaseName" placeholder="如：帕"></div>
+      <div class="fld" style="flex:1"><label>基准单位符号 *</label><input id="edBaseSym" placeholder="如：Pa"></div>
     </div>
-
-    <div class="panel conv-card">
-      <div class="panel-title"><span>增益 · dB ↔ 倍数</span><span>dB = 20·log₁₀(A)</span></div>
-      <div class="conv-row">
-        <label for="dbIn"><span>增益</span></label>
-        <input id="dbIn" type="number" step="0.1" value="20">
-        <span class="unit">dB</span>
-      </div>
-      <div class="conv-row">
-        <label for="ratioIn"><span>电压比</span></label>
-        <input id="ratioIn" type="number" step="0.01" value="10">
-        <span class="unit">×</span>
-      </div>
-      <div class="conv-note" id="dbNote">20 dB = ×10 电压比 = ×100 功率比</div>
+    <div class="fld"><label>公式 / 备注（可选，每行一条）</label><textarea id="edNote" rows="2" placeholder="如：1 kPa = 1000 Pa"></textarea></div>
+    <div class="fld">
+      <label>单位列表（因子 = 1 个该单位等于多少基准单位；基准单位填 1）</label>
+      <div id="edUnits"></div>
+      <button class="dbtn" id="edAddUnit" type="button" style="align-self:flex-start">＋ 添加单位</button>
     </div>
-
-    <div class="panel conv-card">
-      <div class="panel-title"><span>电容 · pF / nF / µF</span><span>1 µF = 1 000 nF</span></div>
-      <div class="conv-row">
-        <label for="pfIn"><span>容量</span></label>
-        <input id="pfIn" type="number" step="0.1" value="1000">
-        <span class="unit">pF</span>
-      </div>
-      <div class="conv-row">
-        <label for="nfIn"><span>容量</span></label>
-        <input id="nfIn" type="number" step="0.001" value="1">
-        <span class="unit">nF</span>
-      </div>
-      <div class="conv-row">
-        <label for="ufIn"><span>容量</span></label>
-        <input id="ufIn" type="number" step="0.0001" value="0.001">
-        <span class="unit">µF</span>
-      </div>
-      <div class="conv-note" id="capNote">1000 pF = 1 nF = 0.001 µF</div>
+    <div class="dlg-err" id="edErr"></div>
+    <div class="dlg-btns">
+      <button class="dbtn pri" id="edSave">保存</button>
+      <button class="dbtn" id="edCancel">取消</button>
+      <button class="dbtn del" id="edDel" style="display:none">删除</button>
     </div>
-
+    <div class="hint">示例：基准单位 米(m)，毫米(mm) 因子 = 0.001，千米(km) 因子 = 1000。至少 2 个单位；仅保存在本机浏览器 localStorage，不上传。</div>
   </div>
+</div>
 
-  <section class="related">
-    <h2>继续看看</h2>
-    <div class="related-grid" id="relatedTools"></div>
-  </section>
-</main>
+<div class="toast" id="toast"></div>
 
-<footer class="site-foot">
-  <div class="wrap foot-inner">
-    <span class="foot-brand">
-      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
-        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
-      </svg>
-      <span>EENOTES · 电子工程笔记与工具箱</span>
-    </span>
-    <span class="foot-meta">
-      <span>9 个工具页</span>
-      <span>纯静态 / 无追踪</span>
-      <span>© 2026</span>
-    </span>
-  </div>
-</footer>
-
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
 <script>
-(function () {
-  'use strict';
-  var dbmIn = document.getElementById('dbmIn');
-  if (!dbmIn) return;
-
-  function fmt(value, digits) {
-    if (!isFinite(value)) return '';
-    return String(Number(value.toPrecision(digits || 4)));
+/* ===================== 基础工具 ===================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const PREFIX={p:1e-12,n:1e-9,'µ':1e-6,u:1e-6,m:1e-3,k:1e3,K:1e3,M:1e6,G:1e9,T:1e12};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1400);}
+function parseEng(raw){
+  let s=String(raw==null?'':raw).trim().replace(/[\s,_]/g,'');
+  if(!s) return null;
+  let sign=1;
+  if(s[0]==='-'){sign=-1;s=s.slice(1);} else if(s[0]==='+'){s=s.slice(1);}
+  if(!s) return null;
+  let m=s.match(/^(\d+(?:\.\d*)?|\.\d+)[eE]([+-]?\d+)$/);
+  if(m) return {value:sign*parseFloat(m[1])*Math.pow(10,parseInt(m[2],10)),abs:true};
+  m=s.match(/^(\d*)([pnuµmkKMGT]|R|r)(\d+)([a-zA-ZΩ°]*)$/);
+  if(m){
+    const ip=m[1]||'0', multi=(m[2]==='R'||m[2]==='r')?1:PREFIX[m[2]];
+    const v=parseFloat(ip+'.'+m[3])*multi;
+    return {value:sign*v,abs:true};
   }
+  m=s.match(/^(\d+(?:\.\d*)?|\.\d+)([pnuµmkKMGT])?([a-zA-ZΩ°]*)$/);
+  if(m){const multi=m[2]?PREFIX[m[2]]:1;return {value:sign*parseFloat(m[1])*multi,abs:!!m[2]};}
+  return null;
+}
+function fmt(v){
+  if(v==null||v==='') return '—';
+  v=Number(v);
+  if(!isFinite(v)) return '—';
+  if(v===0) return '0';
+  const a=Math.abs(v);
+  if(a>=1e12||a<1e-6) return v.toExponential(4).replace(/\.?0+e/,'e');
+  return parseFloat(v.toPrecision(6)).toString();
+}
+function copyText(t){
+  const done=()=>toast('已复制：'+t);
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,fb); else fb();
+}
 
-  var mwIn = document.getElementById('mwIn');
-  var dbmNote = document.getElementById('dbmNote');
+/* ===================== 数据表 ===================== */
+const CAP_UNITS=[
+  {id:'ff',name:'飞法',sym:'fF',f:1e-15},{id:'pf',name:'皮法',sym:'pF',f:1e-12},
+  {id:'nf',name:'纳法',sym:'nF',f:1e-9},{id:'uf',name:'微法',sym:'µF',f:1e-6},
+  {id:'mf',name:'毫法',sym:'mF',f:1e-3},{id:'f',name:'法拉',sym:'F',f:1}
+];
+const CHG_UNITS=[
+  {id:'pc',name:'皮库',sym:'pC',f:1e-12},{id:'nc',name:'纳库',sym:'nC',f:1e-9},
+  {id:'uc',name:'微库',sym:'µC',f:1e-6},{id:'mc',name:'毫库',sym:'mC',f:1e-3},
+  {id:'c',name:'库仑',sym:'C',f:1},{id:'mah',name:'毫安时',sym:'mAh',f:3.6},{id:'ah',name:'安时',sym:'Ah',f:3600}
+];
+const DATA_UNITS=[
+  {id:'bit',name:'比特',sym:'bit',f:1},{id:'byte',name:'字节',sym:'B',f:8},
+  {id:'kb',name:'千字节',sym:'KB',f:8e3},{id:'kib',name:'二进制千',sym:'KiB',f:8192},
+  {id:'mb',name:'兆字节',sym:'MB',f:8e6},{id:'mib',name:'二进制兆',sym:'MiB',f:8388608},
+  {id:'gb',name:'吉字节',sym:'GB',f:8e9},{id:'gib',name:'二进制吉',sym:'GiB',f:8589934592},
+  {id:'tb',name:'太字节',sym:'TB',f:8e12}
+];
+const BAND_COLORS=[
+  {id:'black',name:'黑',hex:'#161b22',val:0,mult:1,tol:null,tc:250},
+  {id:'brown',name:'棕',hex:'#7b4a24',val:1,mult:10,tol:1,tc:100},
+  {id:'red',name:'红',hex:'#d93a3a',val:2,mult:100,tol:2,tc:50},
+  {id:'orange',name:'橙',hex:'#f08030',val:3,mult:1e3,tol:null,tc:15},
+  {id:'yellow',name:'黄',hex:'#f2cc3c',val:4,mult:1e4,tol:null,tc:25},
+  {id:'green',name:'绿',hex:'#2f9e63',val:5,mult:1e5,tol:0.5,tc:20},
+  {id:'blue',name:'蓝',hex:'#2f6fd0',val:6,mult:1e6,tol:0.25,tc:10},
+  {id:'violet',name:'紫',hex:'#8b5cf6',val:7,mult:1e7,tol:0.1,tc:5},
+  {id:'grey',name:'灰',hex:'#98a2ae',val:8,mult:1e8,tol:0.05,tc:1},
+  {id:'white',name:'白',hex:'#f2f4f8',val:9,mult:1e9,tol:null,tc:null},
+  {id:'gold',name:'金',hex:'#d4af37',val:null,mult:0.1,tol:5,tc:null},
+  {id:'silver',name:'银',hex:'#c3c9d2',val:null,mult:0.01,tol:10,tc:null}
+];
+const COLOR_MAP=Object.fromEntries(BAND_COLORS.map(c=>[c.id,c]));
+const E96=[100,102,105,107,110,113,115,118,121,124,127,130,133,137,140,143,147,150,154,158,162,165,169,174,178,182,187,191,196,200,205,210,215,221,226,232,237,243,249,255,261,267,274,280,287,294,301,309,316,324,332,340,348,357,365,374,383,392,402,412,422,432,442,453,464,475,487,499,511,523,536,549,562,576,590,604,619,634,649,665,681,698,715,732,750,768,787,806,825,845,866,887,909,931,953,976];
+const EIA96_MULT={Z:1e-3,Y:1e-2,R:1e-2,X:1e-1,S:1e-1,A:1,B:10,H:10,C:100,D:1e3,E:1e4,F:1e5};
+const AWG_AMP={10:55,11:47,12:41,13:35,14:32,15:28,16:22,17:19,18:16,19:14,20:11,21:9,22:7,23:4.7,24:3.5,25:2.7,26:2.2,27:1.7,28:1.4,29:1.2,30:0.86,31:0.7,32:0.53,33:0.43,34:0.33,35:0.27,36:0.21,37:0.17,38:0.13,39:0.11,40:0.09};
+const LEVEL_MODES=[['dbm','dBm'],['dbw','dBW'],['mw','mW'],['w','W'],['v','Vrms'],['vpp','Vpp'],['dbuv','dBµV'],['dbv','dBV']];
+const LEVEL_TILES=[
+  {name:'dBm',sym:'dBm'},{name:'dBW',sym:'dBW'},{name:'功率',sym:'mW'},{name:'功率',sym:'W'},
+  {name:'有效值',sym:'Vrms'},{name:'峰峰值',sym:'Vpp'},{name:'微伏电平',sym:'dBµV'},{name:'伏电平',sym:'dBV'}
+];
 
-  function fromDbm() {
-    var value = parseFloat(dbmIn.value);
-    if (!isFinite(value)) {
-      mwIn.value = '';
-      dbmNote.textContent = '—';
-      return;
+/* ===================== 状态 ===================== */
+const LS='pai_tools_v2';
+function isDark(){return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;}
+function defaults(){
+  return {
+    theme:isDark()?'dark':'light',
+    cap:{text:'100',unit:'nf',code:'103'},
+    charge:{text:'1000',unit:'mah'},
+    level:{mode:'dbm',text:'0',z:'50'},
+    data:{text:'1',unit:'mb'},
+    base:{text:'255',from:'dec'},
+    ascii:{mode:'hex2text',text:'41 42 43'},
+    color:{rings:4,bands:['brown','black','red','gold']},
+    smd:'103', awg:24,
+    inputs:{}, custom:[]
+  };
+}
+function load(){
+  const d=defaults();
+  try{
+    const raw=localStorage.getItem(LS)||localStorage.getItem('pai_tools_v1');
+    if(raw){
+      const p=JSON.parse(raw);
+      for(const k in d){
+        if(p[k]===undefined) continue;
+        if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])) d[k]=Object.assign({},d[k],p[k]);
+        else d[k]=p[k];
+      }
+      if(!Array.isArray(d.custom)) d.custom=[];
+      if(!d.inputs||typeof d.inputs!=='object') d.inputs={};
     }
-    var mw = Math.pow(10, value / 10);
-    mwIn.value = fmt(mw, 5);
-    dbmNote.textContent = fmt(value) + ' dBm = ' + fmt(mw) + ' mW' + (mw >= 1000 ? ' = ' + fmt(mw / 1000) + ' W' : '');
-  }
+  }catch(e){}
+  return d;
+}
+let state=load();
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
 
-  function fromMw() {
-    var value = parseFloat(mwIn.value);
-    if (!isFinite(value) || value <= 0) {
-      dbmIn.value = '';
-      dbmNote.textContent = '功率需大于 0';
-      return;
+/* ===================== 模板片段 ===================== */
+function tiles(units){
+  return units.map(u=>`<button class="r" data-sym="${esc(u.sym)}"><span class="rn"><span>${esc(u.name)}</span><i>${esc(u.sym)}</i></span><span class="rv">—</span></button>`).join('');
+}
+function unitOptions(units,sel){
+  return units.map(u=>`<option value="${u.id}"${u.id===sel?' selected':''}>${esc(u.sym)}</option>`).join('');
+}
+function segBtns(items,active,attr){
+  return items.map(([v,l])=>`<button data-${attr}="${v}" class="${v===active?'on':''}">${esc(l)}</button>`).join('');
+}
+function frm(lines){return `<div class="frm">${lines.map(l=>`<span>${esc(l)}</span>`).join('')}</div>`;}
+function fillTiles(toolEl, vals, unitSyms){
+  toolEl.querySelectorAll('.r').forEach((tile,i)=>{
+    const v=vals[i];
+    const s= v==null ? '—' : (typeof v==='string' ? v : (isFinite(v)? fmt(v) : '—'));
+    tile.querySelector('.rv').textContent=s;
+    tile.dataset.copy= s==='—'?'':(s+(unitSyms&&unitSyms[i]?' '+unitSyms[i]:''));
+  });
+}
+function fmtOhm(v){
+  if(!isFinite(v)) return '—';
+  if(v>=1e6) return fmt(v/1e6)+' MΩ';
+  if(v>=1e3) return fmt(v/1e3)+' kΩ';
+  return fmt(v)+' Ω';
+}
+
+/* ===================== 电容 / 电荷 / 数据量 ===================== */
+function updateCap(){
+  const st=state.cap, t=$('#tool-cap');
+  const p=parseEng(st.text);
+  const u=CAP_UNITS.find(x=>x.id===st.unit)||CAP_UNITS[0];
+  const base=p?(p.abs?p.value:p.value*u.f):null;
+  fillTiles(t, CAP_UNITS.map(x=>base==null?null:base/x.f), CAP_UNITS.map(x=>x.sym));
+  const r=decodeCap(st.code), out=$('#capCodeOut');
+  if(r.error){ out.textContent=r.error; out.classList.remove('hl'); out.dataset.copy=''; }
+  else{
+    out.textContent=`${fmt(r.value)} pF  =  ${fmt(r.value/1e3)} nF  =  ${fmt(r.value/1e6)} µF`;
+    out.classList.add('hl');
+    out.dataset.copy=`${fmt(r.value)} pF / ${fmt(r.value/1e3)} nF / ${fmt(r.value/1e6)} µF`;
+  }
+}
+function updateCharge(){
+  const st=state.charge, t=$('#tool-charge');
+  const p=parseEng(st.text);
+  const u=CHG_UNITS.find(x=>x.id===st.unit)||CHG_UNITS[0];
+  const base=p?(p.abs?p.value:p.value*u.f):null;
+  fillTiles(t, CHG_UNITS.map(x=>base==null?null:base/x.f), CHG_UNITS.map(x=>x.sym));
+}
+function updateData(){
+  const st=state.data, t=$('#tool-data');
+  const p=parseEng(st.text);
+  const u=DATA_UNITS.find(x=>x.id===st.unit)||DATA_UNITS[0];
+  const base=p?(p.abs?p.value:p.value*u.f):null;
+  fillTiles(t, DATA_UNITS.map(x=>base==null?null:base/x.f), DATA_UNITS.map(x=>x.sym));
+}
+
+/* ===================== dB / 电平 ===================== */
+function levelCompute(st){
+  const z=parseFloat(st.z)||50;
+  const x=parseFloat(st.text);
+  if(!isFinite(x)||z<=0) return null;
+  let PmW;
+  switch(st.mode){
+    case 'dbm': PmW=Math.pow(10,x/10); break;
+    case 'dbw': PmW=Math.pow(10,(x+30)/10); break;
+    case 'mw':  PmW=x; break;
+    case 'w':   PmW=x*1000; break;
+    case 'v':   PmW=x*x/z*1000; break;
+    case 'vpp': PmW=Math.pow(x/(2*Math.SQRT2),2)/z*1000; break;
+    case 'dbuv':{const vr=1e-6*Math.pow(10,x/20);PmW=vr*vr/z*1000;break;}
+    case 'dbv': PmW=Math.pow(Math.pow(10,x/20),2)/z*1000; break;
+    default: return null;
+  }
+  const P=PmW/1000, Vrms=Math.sqrt(Math.max(P*z,0));
+  return [10*Math.log10(PmW), 10*Math.log10(P), PmW, P, Vrms, 2*Math.SQRT2*Vrms, 20*Math.log10(Vrms/1e-6), 20*Math.log10(Vrms)];
+}
+function updateLevel(){
+  const st=state.level, t=$('#tool-level');
+  const r=levelCompute(st);
+  fillTiles(t, r||[null,null,null,null,null,null,null,null], r?LEVEL_TILES.map(x=>x.sym):null);
+  t.querySelectorAll('[data-lm]').forEach(b=>b.classList.toggle('on', b.dataset.lm===st.mode));
+  t.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on', b.dataset.z===String(st.z)));
+}
+
+/* ===================== 进制转换 ===================== */
+function updateBase(){
+  const st=state.base, t=$('#tool-base');
+  const s=st.text.trim();
+  let n=null, bad=false;
+  if(s){
+    const pat={dec:/^[+-]?\d+$/,hex:/^[+-]?[0-9a-fA-F]+$/,oct:/^[+-]?[0-7]+$/,bin:/^[+-]?[01]+$/}[st.from];
+    if(pat.test(s)){ n=parseInt(s,{dec:10,hex:16,oct:8,bin:2}[st.from]); if(Number.isNaN(n)) n=null; }
+    else bad=true;
+  }
+  const u32= n!=null ? (n>>>0) : null;
+  const signed= u32!=null && u32>=2147483648 ? u32-4294967296 : u32;
+  fillTiles(t,
+    u32==null?[null,null,null,null]:['0x'+u32.toString(16).toUpperCase(), signed, u32, '0o'+u32.toString(8)],
+    ['','','','']);
+  t.querySelectorAll('[data-bf]').forEach(b=>b.classList.toggle('on', b.dataset.bf===st.from));
+  $('#baseBin').textContent = u32==null ? '—' : '0b'+u32.toString(2).padStart(32,'0');
+  $('#baseBin').dataset.copy = u32==null?'':'0b'+u32.toString(2).padStart(32,'0');
+  $('#baseBits').innerHTML = u32==null
+    ? '<span class="bit">·</span>'.repeat(32)
+    : u32.toString(2).padStart(32,'0').split('').map(b=>`<span class="bit${b==='1'?' on':''}">${b}</span>`).join('');
+  $('#baseMsg').textContent = bad ? '当前输入不符合所选进制' : (s?'低 32 位位视图':'输入数值查看');
+}
+
+/* ===================== HEX / ASCII ===================== */
+function hexToBytes(str){
+  let s=str.replace(/0x/gi,' ').replace(/[,\-_;:]/g,' ').trim();
+  if(!s) return [];
+  if(!/^[0-9a-fA-F\s]+$/.test(s)) throw new Error('含非十六进制字符');
+  const hex=s.replace(/\s+/g,'');
+  if(hex.length%2) throw new Error('十六进制位数需为偶数');
+  const out=[];
+  for(let i=0;i<hex.length;i+=2) out.push(parseInt(hex.slice(i,i+2),16));
+  return out;
+}
+function updateAscii(){
+  const st=state.ascii, t=$('#tool-ascii');
+  t.querySelectorAll('[data-am]').forEach(b=>b.classList.toggle('on', b.dataset.am===st.mode));
+  let bytes=[], text='', err='';
+  if(st.mode==='hex2text'){
+    try{ bytes=hexToBytes(st.text); text=new TextDecoder('utf-8',{fatal:false}).decode(Uint8Array.from(bytes)); }
+    catch(e){ err=e.message; }
+  }else{
+    bytes=[...new TextEncoder().encode(st.text)];
+  }
+  const hex=bytes.map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(' ');
+  const out=$('#asciiOut');
+  out.textContent = err ? ('错误：'+err) : (st.mode==='hex2text' ? (text||'（空）') : (hex||'（空）'));
+  out.dataset.copy = err?'':(st.mode==='hex2text'?text:hex);
+  $('#asciiOutTitle').textContent = st.mode==='hex2text' ? '解码文本（点击复制）' : 'HEX 字节序列（点击复制）';
+  $('#asciiBytes').innerHTML = bytes.map(b=>{
+    const c=(b>=32&&b<=126)?String.fromCharCode(b):'·';
+    return `<span class="bc"><b>${b.toString(16).padStart(2,'0').toUpperCase()}</b><em>${b}</em><s>${esc(c)}</s></span>`;
+  }).join('');
+}
+
+/* ===================== 电阻色环 ===================== */
+function renderColorRows(){
+  const st=state.color, n=st.rings;
+  const labels=n===4?['第1位','第2位','倍率','误差']:n===5?['第1位','第2位','第3位','倍率','误差']:['第1位','第2位','第3位','倍率','误差','温漂'];
+  $('#ccRows').innerHTML = st.bands.slice(0,n).map((id,i)=>{
+    const c=COLOR_MAP[id]||COLOR_MAP.black;
+    const opts=BAND_COLORS.map(b=>`<option value="${b.id}"${b.id===id?' selected':''}>${b.name}${b.val!=null?' '+b.val:(b.tol!=null?' ±'+b.tol+'%':'')}</option>`).join('');
+    return `<div class="brow"><span class="bidx">${labels[i]}</span><span class="bsw" style="background:${c.hex}"></span><select data-band="${i}">${opts}</select><span class="bmeta"></span></div>`;
+  }).join('');
+}
+function drawColor(){
+  const st=state.color, n=st.rings, t=$('#tool-cc');
+  const bands=st.bands.slice(0,n).map(id=>COLOR_MAP[id]||COLOR_MAP.black);
+  t.querySelectorAll('.brow').forEach((row,i)=>{
+    const c=bands[i]; if(!c) return;
+    row.querySelector('.bsw').style.background=c.hex;
+    row.querySelector('.bmeta').textContent = c.val!=null?('值 '+c.val):(c.tol!=null?('±'+c.tol+'%'):(c.tc!=null?(c.tc+' ppm'):'—'));
+  });
+  const bx=[96,148,200,252,304,342];
+  const rects=bands.map((c,i)=>`<rect x="${bx[i]}" y="27" width="${i===n-1?9:15}" height="30" rx="4" fill="${c.hex}" stroke="rgba(120,120,120,.28)"/>`).join('');
+  $('#ccSvg').innerHTML=`<line x1="6" y1="42" x2="88" y2="42" stroke="#9aa4b2" stroke-width="4"/><rect x="88" y="24" width="266" height="36" rx="10" fill="#e8dcc0" stroke="#c9b489"/>${rects}<line x1="354" y1="42" x2="414" y2="42" stroke="#9aa4b2" stroke-width="4"/>`;
+  const dc=n===4?2:3;
+  let sum=0, ok=true;
+  for(let i=0;i<dc;i++){ if(bands[i].val==null){ok=false;break;} sum=sum*10+bands[i].val; }
+  const R= ok ? sum*bands[n-2].mult : NaN;
+  const tol=bands[n-1].tol;
+  const tc=n===6?bands[5].tc:null;
+  $('#ccVal').textContent=fmtOhm(R);
+  const parts=[];
+  if(tol!=null) parts.push('误差 ±'+tol+'%');
+  if(n===6) parts.push('温漂 '+(tc!=null?tc+' ppm/℃':'—'));
+  $('#ccSub').textContent=parts.join(' · ')||'—';
+  t.querySelectorAll('[data-rings]').forEach(b=>b.classList.toggle('on', +b.dataset.rings===n));
+}
+
+/* ===================== SMD 丝印 ===================== */
+function decodeSMD(raw){
+  const s=String(raw||'').trim().toUpperCase().replace(/\s/g,'');
+  if(!s) return {error:'请输入丝印码'};
+  const rm=s.match(/^(\d*)R(\d*)$/);
+  if(rm){
+    const v=parseFloat((rm[1]||'0')+'.'+(rm[2]||'0'));
+    return {value:v, explain:`R 记法：${s.replace('R','.')} Ω`};
+  }
+  if(/^\d{3}$/.test(s)){
+    const d=+s[0]*10 + +s[1];
+    return {value:d*Math.pow(10,+s[2]), explain:`3 位：${d} × 10^${s[2]} Ω`};
+  }
+  if(/^\d{4}$/.test(s)){
+    const d=+s.slice(0,3);
+    return {value:d*Math.pow(10,+s[3]), explain:`4 位：${d} × 10^${s[3]} Ω`};
+  }
+  const m=s.match(/^(\d{2})([A-HR-XZ])$/);
+  if(m){
+    const idx=+m[1]-1;
+    if(idx>=0&&idx<96&&EIA96_MULT[m[2]]){
+      return {value:E96[idx]*EIA96_MULT[m[2]], explain:`EIA-96：${E96[idx]} × ${m[2]}（±1%）`};
     }
-    var dbm = 10 * Math.log10(value);
-    dbmIn.value = fmt(dbm, 5);
-    dbmNote.textContent = fmt(dbm) + ' dBm = ' + fmt(value) + ' mW' + (value >= 1000 ? ' = ' + fmt(value / 1000) + ' W' : '');
   }
+  return {error:'无法识别（支持 3/4 位、R 记法、EIA-96）'};
+}
+function updateSMD(){
+  const r=decodeSMD(state.smd), t=$('#tool-smd');
+  if(r.error){
+    $('#smdBig').textContent='—';
+    $('#smdExp').textContent=r.error;
+    fillTiles(t,[null,null,null],['Ω','kΩ','MΩ']);
+  }else{
+    $('#smdBig').textContent=fmtOhm(r.value);
+    $('#smdExp').textContent=r.explain;
+    fillTiles(t,[r.value, r.value/1e3, r.value/1e6],['Ω','kΩ','MΩ']);
+  }
+}
 
-  dbmIn.addEventListener('input', fromDbm);
-  mwIn.addEventListener('input', fromMw);
+/* ===================== 电容标码 ===================== */
+function decodeCap(raw){
+  const s=String(raw||'').trim().toUpperCase().replace(/\s/g,'');
+  if(!s) return {error:'输入 103 / 104 / 4R7 等标码'};
+  if(s==='0'||s==='000') return {value:0};
+  const rm=s.match(/^(\d*)R(\d*)$/);
+  if(rm) return {value:parseFloat((rm[1]||'0')+'.'+(rm[2]||'0'))};
+  if(/^\d{3}$/.test(s)) return {value:+s.slice(0,2)*Math.pow(10,+s[2])};
+  if(/^\d{4}$/.test(s)) return {value:+s.slice(0,3)*Math.pow(10,+s[3])};
+  return {error:'无法识别（三位/四位数字码，R 为小数点）'};
+}
 
-  var dbIn = document.getElementById('dbIn');
-  var ratioIn = document.getElementById('ratioIn');
-  var dbNote = document.getElementById('dbNote');
+/* ===================== AWG ===================== */
+function awgCalc(n){
+  const d=0.127*Math.pow(92,(36-n)/39);
+  const A2=Math.PI*d*d/4;
+  const dm=d/1000;
+  const Am=Math.PI*dm*dm/4;
+  return {d, A2, Rm:1.724e-8/Am*1000, amp:AWG_AMP[n]!=null?AWG_AMP[n]:null};
+}
+function updateAWG(){
+  const n=state.awg, a=awgCalc(n), t=$('#tool-awg');
+  fillTiles(t,[a.d, a.A2, a.Rm, a.amp],['mm','mm²','mΩ/m','A']);
+  t.querySelectorAll('#awgTbl tr[data-n]').forEach(tr=>tr.classList.toggle('on', +tr.dataset.n===n));
+}
 
-  function fromDb() {
-    var value = parseFloat(dbIn.value);
-    if (!isFinite(value)) {
-      ratioIn.value = '';
-      dbNote.textContent = '—';
-      return;
+/* ===================== 面板 HTML ===================== */
+function boardHtml(){
+  const c=state.cap, h=state.charge, l=state.level, d=state.data, b=state.base, a=state.ascii, col=state.color;
+  let awgOpts='';
+  for(let i=10;i<=40;i++) awgOpts+=`<option value="${i}"${i===state.awg?' selected':''}>${i} AWG</option>`;
+  let awgRows='';
+  for(let i=10;i<=40;i++){const x=awgCalc(i);awgRows+=`<tr data-n="${i}"><td>${i}</td><td>${x.d.toFixed(3)}</td><td>${x.A2.toFixed(3)}</td><td>${x.Rm.toFixed(2)}</td><td>${x.amp!=null?x.amp:'—'}</td></tr>`;}
+
+  const cap=`
+  <section class="tool" id="tool-cap" data-kw="电容 capacitance 标码 103 104 105 贴片 pf nf uf">
+    <div class="t-head"><div class="t-ic">C</div><div><span class="t-title">电容</span><span class="t-sub">单位换算 + 103 类标码解码（pF / nF / µF）</span></div></div>
+    <div class="inrow"><input class="inp" id="capVal" value="${esc(c.text)}" autocomplete="off" spellcheck="false" placeholder="如 100n / 4u7 / 0.1"><select class="sel" id="capUnit">${unitOptions(CAP_UNITS,c.unit)}</select></div>
+    <div class="res">${tiles(CAP_UNITS)}</div>
+    <div class="sub">
+      <div class="subh"><span>电容标码 → 容值（前两位×10ⁿ pF）</span></div>
+      <div class="inrow" style="margin-bottom:5px"><input class="inp" id="capCode" value="${esc(c.code)}" autocomplete="off" spellcheck="false" placeholder="输入 103 / 104 / 4R7"></div>
+      <div class="chips">${['100','101','102','103','104','105','106','224','4R7'].map(x=>`<button data-capcode="${x}">${x}</button>`).join('')}</div>
+      <div class="out hl" id="capCodeOut" style="margin-top:6px">—</div>
+    </div>
+    ${frm(['Q = C · U，C = Q / U','1 µF = 10³ nF = 10⁶ pF；1 nF = 10³ pF','标码：ab×10ᶜ pF，如 103 = 10×10³ pF = 10 nF = 0.01 µF','四位码：abc×10ᵈ pF，如 1001 = 100×10¹ pF = 1 nF'])}
+  </section>`;
+
+  const charge=`
+  <section class="tool" id="tool-charge" data-kw="电荷 charge 库仑 mah ah 电池 电量">
+    <div class="t-head"><div class="t-ic">Q</div><div><span class="t-title">电荷</span><span class="t-sub">电荷量 / 安时换算（pC / µC / C / mAh / Ah）</span></div></div>
+    <div class="inrow"><input class="inp" id="chgVal" value="${esc(h.text)}" autocomplete="off" spellcheck="false" placeholder="如 1000 / 2.5"><select class="sel" id="chgUnit">${unitOptions(CHG_UNITS,h.unit)}</select></div>
+    <div class="res">${tiles(CHG_UNITS)}</div>
+    ${frm(['Q = I · t；Q = C · U','1 Ah = 3600 C；1 mAh = 3.6 C'])}
+  </section>`;
+
+  const level=`
+  <section class="tool" id="tool-level" data-kw="db 电平 dbm dbw vrms vpp dbuv dbv 阻抗 功率 分贝">
+    <div class="t-head"><div class="t-ic">dB</div><div><span class="t-title">dB / 电平</span><span class="t-sub">dBm · dBW · 电压电平 · 功率互算</span></div></div>
+    <div class="seg">${segBtns(LEVEL_MODES,l.mode,'lm')}</div>
+    <div class="inrow"><input class="inp" id="lvVal" value="${esc(l.text)}" autocomplete="off" placeholder="输入所选电平值"></div>
+    <div class="inrow"><span class="lbl">阻抗 Z (Ω)</span><input class="inp" id="lvZ" type="number" min="1" step="any" value="${esc(l.z)}" style="max-width:78px;flex:none"><div class="chips">${[50,75,600].map(z=>`<button data-z="${z}">${z}Ω</button>`).join('')}</div></div>
+    <div class="res">${tiles(LEVEL_TILES)}</div>
+    ${frm(['P(mW) = 10^(dBm/10)；P(W) = 10^((dBW)/10)','Vrms = √(P · Z)；Vpp = 2√2 · Vrms','dBµV = 20log₁₀(Vrms / 1µV)；dBV = 20log₁₀(Vrms)','0 dBm @ 50Ω ≈ 0.2236 Vrms ≈ 107 dBµV'])}
+  </section>`;
+
+  const data=`
+  <section class="tool" id="tool-data" data-kw="数据量 存储 字节 bit byte kb mb gb tb kib mib gib 容量">
+    <div class="t-head"><div class="t-ic">B</div><div><span class="t-title">数据量</span><span class="t-sub">字节 / 比特 / 十进制与二进制容量</span></div></div>
+    <div class="inrow"><input class="inp" id="dataVal" value="${esc(d.text)}" autocomplete="off" placeholder="如 1 / 512"><select class="sel" id="dataUnit">${unitOptions(DATA_UNITS,d.unit)}</select></div>
+    <div class="res">${tiles(DATA_UNITS)}</div>
+    ${frm(['1 B = 8 bit','1 KB = 1000 B；1 KiB = 1024 B','MB/GB/TB 十进制（10ⁿ），MiB/GiB 二进制（2ⁿ）'])}
+  </section>`;
+
+  const base=`
+  <section class="tool" id="tool-base" data-kw="进制 转换 hex dec oct bin 二进制 十六进制 八进制 十进制 补码">
+    <div class="t-head"><div class="t-ic">0x</div><div><span class="t-title">进制转换</span><span class="t-sub">HEX / DEC / OCT / BIN + 32 位位视图</span></div></div>
+    <div class="seg">${segBtns([['dec','DEC'],['hex','HEX'],['oct','OCT'],['bin','BIN']],b.from,'bf')}</div>
+    <div class="inrow"><input class="inp" id="baseVal" value="${esc(b.text)}" autocomplete="off" spellcheck="false" placeholder="输入数值"></div>
+    <div class="res">${tiles([{name:'十六进制',sym:'HEX'},{name:'十进制',sym:'int32'},{name:'无符号',sym:'uint32'},{name:'八进制',sym:'OCT'}])}</div>
+    <div class="sub">
+      <div class="subh"><span>BIN</span><span id="baseMsg"></span></div>
+      <div class="out" id="baseBin" style="cursor:pointer">—</div>
+      <div class="bits" id="baseBits"></div>
+    </div>
+    ${frm(['N = Σ dᵢ · bⁱ','位视图取低 32 位；负数按补码（int32）显示'])}
+  </section>`;
+
+  const ascii=`
+  <section class="tool" id="tool-ascii" data-kw="hex ascii 文本 字符串 字节 utf8 utf-8 编码 转换 串口">
+    <div class="t-head"><div class="t-ic">A</div><div><span class="t-title">HEX / ASCII</span><span class="t-sub">十六进制字节 ↔ 文本（ASCII / UTF-8）</span></div></div>
+    <div class="seg">${segBtns([['hex2text','HEX → 文本'],['text2hex','文本 → HEX']],a.mode,'am')}</div>
+    <textarea class="inp" id="asciiVal" rows="2" autocomplete="off" spellcheck="false" placeholder="${a.mode==='hex2text'?'如 41 42 43 或 0x41,0x42 或 414243':'输入文本'}">${esc(a.text)}</textarea>
+    <div class="sub">
+      <div class="subh"><span id="asciiOutTitle">解码文本（点击复制）</span></div>
+      <div class="out" id="asciiOut">—</div>
+      <div class="bytes" id="asciiBytes"></div>
+    </div>
+    ${frm(['每字节 2 位 HEX：0x41 = 65 = “A”','UTF-8 多字节按字节序列解码；可打印字符 0x20–0x7E'])}
+  </section>`;
+
+  const cc=`
+  <section class="tool" id="tool-cc" data-kw="电阻 色环 resistor 阻值 4环 5环 6环">
+    <div class="t-head"><div class="t-ic">▣</div><div><span class="t-title">电阻色环</span><span class="t-sub">4 / 5 / 6 环电阻读数</span></div></div>
+    <div class="seg">${segBtns([['4','4 环'],['5','5 环'],['6','6 环']],String(col.rings),'rings')}</div>
+    <svg class="cc-svg" id="ccSvg" viewBox="0 0 420 84"></svg>
+    <div class="hero" id="ccVal">—</div>
+    <div class="hero-sub" id="ccSub">—</div>
+    <div id="ccRows"></div>
+    ${frm(['4 环：R = (d1·10 + d2) × 倍率','5/6 环：R = (d1·100 + d2·10 + d3) × 倍率','误差：金 ±5%，银 ±10%；6 环末环为温漂 ppm/℃'])}
+  </section>`;
+
+  const smd=`
+  <section class="tool" id="tool-smd" data-kw="smd 丝印 贴片 电阻 01c eia96 4r7 三位 四位 零欧">
+    <div class="t-head"><div class="t-ic">▤</div><div><span class="t-title">SMD 电阻丝印</span><span class="t-sub">3 位 / 4 位 / R 记法 / EIA-96</span></div></div>
+    <div class="hero" id="smdBig">—</div>
+    <div class="hero-sub" id="smdExp">—</div>
+    <div class="inrow"><input class="inp" id="smdCode" value="${esc(state.smd)}" autocomplete="off" spellcheck="false" placeholder="输入 103 / 4R7 / 01C"></div>
+    <div class="chips" style="margin-bottom:7px">${['103','104','151','4R7','0R1','01C','10C','68X'].map(x=>`<button data-smdcode="${x}">${x}</button>`).join('')}</div>
+    <div class="res">${tiles([{name:'欧姆',sym:'Ω'},{name:'千欧',sym:'kΩ'},{name:'兆欧',sym:'MΩ'}])}</div>
+    ${frm(['3 位：ab×10ᶜ Ω；4 位：abc×10ᵈ Ω；R 为小数点','EIA-96：E96 数值 × 字母倍率（±1%）'])}
+  </section>`;
+
+  const awg=`
+  <section class="tool" id="tool-awg" data-kw="awg 线规 线径 载流 导线 铜线 截面积">
+    <div class="t-head"><div class="t-ic">⌀</div><div><span class="t-title">AWG 线规</span><span class="t-sub">线径 / 截面 / 每米电阻 / 参考载流</span></div></div>
+    <div class="inrow"><select class="sel" id="awgSel" style="max-width:none;flex:1">${awgOpts}</select></div>
+    <div class="res">${tiles([{name:'线径',sym:'mm'},{name:'截面积',sym:'mm²'},{name:'直流电阻',sym:'mΩ/m'},{name:'参考载流',sym:'A'}])}</div>
+    <div class="tblw"><table class="tbl" id="awgTbl"><thead><tr><th>AWG</th><th>线径 mm</th><th>截面 mm²</th><th>mΩ/m</th><th>载流 A</th></tr></thead><tbody>${awgRows}</tbody></table></div>
+    ${frm(['d(mm) = 0.127 · 92^((36−n)/39)','A = πd²/4；R = ρ/A，ρ = 1.724×10⁻⁸ Ω·m（20℃ 纯铜）','载流为机箱内短线经验值，仅供参考'])}
+  </section>`;
+
+  return cap+charge+level+data+base+ascii+cc+smd+awg+`<div id="customWrap" style="display:contents"></div>`;
+}
+
+/* ===================== 自定义工具 ===================== */
+function renderCustom(){
+  const wrap=$('#customWrap');
+  wrap.innerHTML=state.custom.map(def=>{
+    if(!state.inputs[def.id]) state.inputs[def.id]={text:'1',unit:def.units[0].id};
+    const inp=state.inputs[def.id];
+    if(!def.units.some(u=>u.id===inp.unit)) inp.unit=def.units[0].id;
+    const us=def.units;
+    return `<section class="tool" id="tool-${esc(def.id)}" data-tool="${esc(def.id)}" data-kw="${esc((def.name+' 自定义 '+(def.note||'')).toLowerCase())}">
+      <div class="t-head"><div class="t-ic">★</div><div><span class="t-title">${esc(def.name)}</span><span class="t-sub">自定义 · 基准 ${esc(def.baseName)} (${esc(def.baseSym)})</span></div>
+      <div class="t-act"><button data-edit="${esc(def.id)}">编辑</button><button class="del" data-del="${esc(def.id)}">删除</button></div></div>
+      <div class="inrow"><input class="inp c-in" value="${esc(inp.text)}" autocomplete="off" spellcheck="false"><select class="sel c-sel">${us.map(u=>`<option value="${u.id}"${u.id===inp.unit?' selected':''}>${esc(u.sym)}</option>`).join('')}</select></div>
+      <div class="res">${tiles(us)}</div>
+      ${def.note?`<div class="frm">${def.note.split(/\n/).filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
+    </section>`;
+  }).join('');
+  state.custom.forEach(def=>{ updateCustom(def.id); bindCustom(def.id); });
+  applyFilter();
+}
+function bindCustom(id){
+  const def=state.custom.find(c=>c.id===id), el=document.querySelector(`[data-tool="${id}"]`);
+  if(!def||!el) return;
+  const inp=state.inputs[id];
+  el.querySelector('.c-in').addEventListener('input',e=>{ inp.text=e.target.value; save(); updateCustom(id); });
+  el.querySelector('.c-sel').addEventListener('change',e=>{ inp.unit=e.target.value; save(); updateCustom(id); });
+}
+function updateCustom(id){
+  const def=state.custom.find(c=>c.id===id), el=document.querySelector(`[data-tool="${id}"]`);
+  if(!def||!el) return;
+  const inp=state.inputs[id]||{text:'1',unit:def.units[0].id};
+  const p=parseEng(inp.text);
+  const u=def.units.find(x=>x.id===inp.unit)||def.units[0];
+  const base=p?(p.abs?p.value:p.value*u.f):null;
+  fillTiles(el, def.units.map(x=>base==null?null:base/x.f), def.units.map(x=>x.sym));
+}
+
+/* ===================== 编辑弹窗 ===================== */
+let editingId=null;
+function addUnitRow(name,sym,f){
+  const row=document.createElement('div');
+  row.className='urow';
+  row.innerHTML=`<input class="un" placeholder="单位名称" value="${esc(name||'')}"><input class="us" placeholder="符号" value="${esc(sym||'')}"><input class="uf" type="number" step="any" placeholder="因子" value="${f==null?'':esc(f)}"><button class="ux" type="button" title="删除">×</button>`;
+  $('#edUnits').appendChild(row);
+}
+function openEditor(id){
+  editingId=id||null;
+  const def=id?state.custom.find(c=>c.id===id):null;
+  $('#dlgTitle').textContent=def?'编辑换算工具':'添加换算工具';
+  $('#edName').value=def?def.name:'';
+  $('#edBaseName').value=def?def.baseName:'';
+  $('#edBaseSym').value=def?def.baseSym:'';
+  $('#edNote').value=def?(def.note||''):'';
+  $('#edErr').textContent='';
+  $('#edDel').style.display=def?'':'none';
+  $('#edUnits').innerHTML='';
+  const us=def?def.units:[{name:'',sym:'',f:1},{name:'',sym:'',f:''}];
+  us.forEach(u=>addUnitRow(u.name,u.sym,u.f));
+  $('#mask').classList.add('open');
+  setTimeout(()=>$('#edName').focus(),30);
+}
+function closeEditor(){ $('#mask').classList.remove('open'); editingId=null; }
+$('#addBtn').addEventListener('click',()=>openEditor(null));
+$('#edAddUnit').addEventListener('click',()=>addUnitRow('','',''));
+$('#edUnits').addEventListener('click',e=>{ if(e.target.classList.contains('ux')) e.target.closest('.urow').remove(); });
+$('#edCancel').addEventListener('click',closeEditor);
+$('#mask').addEventListener('click',e=>{ if(e.target===$('#mask')) closeEditor(); });
+$('#edDel').addEventListener('click',()=>{
+  if(!editingId) return;
+  const def=state.custom.find(c=>c.id===editingId);
+  if(!def||!confirm('确定删除「'+def.name+'」？')) return;
+  state.custom=state.custom.filter(c=>c.id!==def.id);
+  delete state.inputs[def.id];
+  save(); closeEditor(); renderCustom(); buildJumps(); toast('已删除：'+def.name);
+});
+$('#edSave').addEventListener('click',()=>{
+  const err=m=>{ $('#edErr').textContent=m; };
+  const name=$('#edName').value.trim(), bn=$('#edBaseName').value.trim(), bs=$('#edBaseSym').value.trim(), note=$('#edNote').value.trim();
+  const rows=$$('#edUnits .urow').map(r=>({
+    name:r.querySelector('.un').value.trim(),
+    sym:r.querySelector('.us').value.trim(),
+    f:parseFloat(r.querySelector('.uf').value)
+  })).filter(u=>u.name||u.sym);
+  if(!name) return err('请填写工具名称');
+  if(!bn||!bs) return err('请填写基准单位名称与符号');
+  if(rows.length<2) return err('至少需要 2 个单位');
+  for(const u of rows){
+    if(!u.name||!u.sym) return err('单位的名称和符号不能为空');
+    if(!isFinite(u.f)||u.f<=0) return err('单位「'+u.name+'」的因子必须为正数');
+  }
+  const id=editingId||('custom-'+Date.now());
+  const def={id,name,baseName:bn,baseSym:bs,note,kind:'normal',custom:true,units:rows.map((u,i)=>({id:'u'+i,name:u.name,sym:u.sym,f:u.f}))};
+  const idx=state.custom.findIndex(c=>c.id===id);
+  if(idx>=0) state.custom[idx]=def; else state.custom.push(def);
+  if(!state.inputs[id]) state.inputs[id]={text:'1',unit:def.units[0].id};
+  save(); closeEditor(); renderCustom(); buildJumps(); toast('已保存：'+name);
+});
+
+/* ===================== 顶栏 / 跳转 / 搜索 / 主题 ===================== */
+const JUMPS=[['cap','电容'],['charge','电荷'],['level','dB/电平'],['data','数据量'],['base','进制'],['ascii','HEX/ASCII'],['cc','电阻色环'],['smd','SMD 丝印'],['awg','AWG 线规']];
+function buildJumps(){
+  let h=JUMPS.map(([id,n])=>`<button data-jump="tool-${id}">${n}</button>`).join('');
+  h+=state.custom.map(c=>`<button data-jump="tool-${esc(c.id)}">${esc(c.name)}</button>`).join('');
+  $('#jumps').innerHTML=h;
+}
+$('#jumps').addEventListener('click',e=>{
+  const b=e.target.closest('[data-jump]'); if(!b) return;
+  const t=document.getElementById(b.dataset.jump); if(!t) return;
+  t.classList.remove('hide');
+  t.scrollIntoView({behavior:'smooth',block:'start'});
+});
+function applyFilter(){
+  const kw=($('#kw').value||'').trim().toLowerCase();
+  $$('#board .tool').forEach(el=>{
+    if(!kw){ el.classList.remove('hide'); return; }
+    const hay=(el.dataset.kw||'')+' '+(el.textContent||'').toLowerCase();
+    el.classList.toggle('hide', !hay.includes(kw));
+  });
+}
+$('#kw').addEventListener('input',applyFilter);
+function updateTheme(){
+  document.documentElement.classList.toggle('dark', state.theme==='dark');
+  $('#themeBtn').textContent=state.theme==='dark'?'☀':'☾';
+}
+$('#themeBtn').addEventListener('click',()=>{ state.theme=state.theme==='dark'?'light':'dark'; save(); updateTheme(); });
+
+/* ===================== 复制（全局委托） ===================== */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-copy]');
+  if(!el) return;
+  const v=el.dataset.copy;
+  if(v) copyText(v);
+});
+
+/* ===================== 初始化 ===================== */
+$('#board').innerHTML=boardHtml();
+
+/* 电容 */
+$('#capVal').addEventListener('input',e=>{ state.cap.text=e.target.value; save(); updateCap(); });
+$('#capUnit').addEventListener('change',e=>{ state.cap.unit=e.target.value; save(); updateCap(); });
+$('#capCode').addEventListener('input',e=>{ state.cap.code=e.target.value; save(); updateCap(); });
+$$('[data-capcode]').forEach(b=>b.addEventListener('click',()=>{ state.cap.code=b.dataset.capcode; $('#capCode').value=b.dataset.capcode; save(); updateCap(); }));
+/* 电荷 */
+$('#chgVal').addEventListener('input',e=>{ state.charge.text=e.target.value; save(); updateCharge(); });
+$('#chgUnit').addEventListener('change',e=>{ state.charge.unit=e.target.value; save(); updateCharge(); });
+/* dB */
+$('#lvVal').addEventListener('input',e=>{ state.level.text=e.target.value; save(); updateLevel(); });
+$('#lvZ').addEventListener('input',e=>{ state.level.z=e.target.value; save(); updateLevel(); });
+$$('[data-lm]').forEach(b=>b.addEventListener('click',()=>{ state.level.mode=b.dataset.lm; save(); updateLevel(); }));
+$$('[data-z]').forEach(b=>b.addEventListener('click',()=>{ state.level.z=b.dataset.z; $('#lvZ').value=b.dataset.z; save(); updateLevel(); }));
+/* 数据量 */
+$('#dataVal').addEventListener('input',e=>{ state.data.text=e.target.value; save(); updateData(); });
+$('#dataUnit').addEventListener('change',e=>{ state.data.unit=e.target.value; save(); updateData(); });
+/* 进制 */
+$('#baseVal').addEventListener('input',e=>{ state.base.text=e.target.value; save(); updateBase(); });
+$$('[data-bf]').forEach(b=>b.addEventListener('click',()=>{ state.base.from=b.dataset.bf; save(); updateBase(); }));
+/* ASCII */
+$('#asciiVal').addEventListener('input',e=>{ state.ascii.text=e.target.value; save(); updateAscii(); });
+$$('[data-am]').forEach(b=>b.addEventListener('click',()=>{
+  state.ascii.mode=b.dataset.am; save();
+  const ta=$('#asciiVal');
+  ta.placeholder = state.ascii.mode==='hex2text'?'如 41 42 43 或 0x41,0x42 或 414243':'输入文本';
+  updateAscii();
+}));
+/* 色环 */
+const RING_DEFAULT={4:['brown','black','red','gold'],5:['brown','black','black','red','brown'],6:['brown','black','black','red','brown','brown']};
+$$('[data-rings]').forEach(b=>b.addEventListener('click',()=>{
+  const n=+b.dataset.rings;
+  state.color.rings=n;
+  state.color.bands=RING_DEFAULT[n].slice();
+  save(); renderColorRows(); drawColor();
+}));
+$('#ccRows').addEventListener('change',e=>{
+  const sel=e.target.closest('select[data-band]'); if(!sel) return;
+  state.color.bands[+sel.dataset.band]=sel.value; save(); drawColor();
+});
+/* SMD */
+$('#smdCode').addEventListener('input',e=>{ state.smd=e.target.value; save(); updateSMD(); });
+$$('[data-smdcode]').forEach(b=>b.addEventListener('click',()=>{ state.smd=b.dataset.smdcode; $('#smdCode').value=b.dataset.smdcode; save(); updateSMD(); }));
+/* AWG */
+$('#awgSel').addEventListener('change',e=>{ state.awg=+e.target.value; save(); updateAWG(); });
+/* 自定义事件委托 */
+$('#customWrap').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]');
+  if(ed){ openEditor(ed.dataset.edit); return; }
+  const dl=e.target.closest('[data-del]');
+  if(dl){
+    const def=state.custom.find(c=>c.id===dl.dataset.del);
+    if(def&&confirm('确定删除「'+def.name+'」？')){
+      state.custom=state.custom.filter(c=>c.id!==def.id);
+      delete state.inputs[def.id];
+      save(); renderCustom(); buildJumps(); toast('已删除：'+def.name);
     }
-    var ratio = Math.pow(10, value / 20);
-    ratioIn.value = fmt(ratio, 5);
-    dbNote.textContent = fmt(value) + ' dB = ×' + fmt(ratio) + ' 电压比 = ×' + fmt(ratio * ratio) + ' 功率比';
   }
+});
 
-  function fromRatio() {
-    var value = parseFloat(ratioIn.value);
-    if (!isFinite(value) || value <= 0) {
-      dbIn.value = '';
-      dbNote.textContent = '倍数需大于 0';
-      return;
-    }
-    var db = 20 * Math.log10(value);
-    dbIn.value = fmt(db, 5);
-    dbNote.textContent = fmt(db) + ' dB = ×' + fmt(value) + ' 电压比 = ×' + fmt(value * value) + ' 功率比';
-  }
-
-  dbIn.addEventListener('input', fromDb);
-  ratioIn.addEventListener('input', fromRatio);
-
-  var pfIn = document.getElementById('pfIn');
-  var nfIn = document.getElementById('nfIn');
-  var ufIn = document.getElementById('ufIn');
-  var capNote = document.getElementById('capNote');
-
-  function updateCap(note) { capNote.textContent = note; }
-
-  function fromPf() {
-    var value = parseFloat(pfIn.value);
-    if (!isFinite(value)) return;
-    nfIn.value = fmt(value / 1e3, 6);
-    ufIn.value = fmt(value / 1e6, 6);
-    updateCap(fmt(value) + ' pF = ' + fmt(value / 1e3) + ' nF = ' + fmt(value / 1e6) + ' µF');
-  }
-
-  function fromNf() {
-    var value = parseFloat(nfIn.value);
-    if (!isFinite(value)) return;
-    pfIn.value = fmt(value * 1e3, 6);
-    ufIn.value = fmt(value / 1e3, 6);
-    updateCap(fmt(value * 1e3) + ' pF = ' + fmt(value) + ' nF = ' + fmt(value / 1e3) + ' µF');
-  }
-
-  function fromUf() {
-    var value = parseFloat(ufIn.value);
-    if (!isFinite(value)) return;
-    pfIn.value = fmt(value * 1e6, 6);
-    nfIn.value = fmt(value * 1e3, 6);
-    updateCap(fmt(value * 1e6) + ' pF = ' + fmt(value * 1e3) + ' nF = ' + fmt(value) + ' µF');
-  }
-
-  pfIn.addEventListener('input', fromPf);
-  nfIn.addEventListener('input', fromNf);
-  ufIn.addEventListener('input', fromUf);
-})();
+/* 首次渲染 */
+updateTheme();
+updateCap(); updateCharge(); updateData(); updateLevel(); updateBase(); updateAscii();
+renderColorRows(); drawColor(); updateSMD(); updateAWG();
+renderCustom();
+buildJumps();
+applyFilter();
 </script>
 </body>
 </html>
