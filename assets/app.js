@@ -175,7 +175,6 @@
   syncThemeUI();
 
   /* ---------------- 工具卡片 ---------------- */
-  /* ---------------- 工具卡片 ---------------- */
   function toolCardHTML(tool, index) {
     var attrs = ' href="' + tool.href + '" data-cat="' + tool.cat + '"';
     if (tool.target) {
@@ -193,7 +192,6 @@
       '<span class="tool-foot"><span>打开工具</span><span class="arrow">→</span></span>' +
       '</a>';
   }
-}
 
   function initToolbox() {
     var track = $('#toolTrack');
