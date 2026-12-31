@@ -9,6 +9,15 @@ const TOOLS = [
     icon: 'terminal',
     href: 'serial.html',
     target: '_blank'
+  },
+  {
+    id: 'GerberTo3D',                 // 唯一标识，用于筛选与卡片 key
+    title: 'Gerber文件转3D文件',         // 卡片标题
+    desc: '一键导入导出，轻松完成Gerber文件转3D文件',   // 卡片简介
+    cat: 'Gerber',              // 分类；首页筛选按钮按它自动生成
+    icon: 'terminal',             // 图标：支持 terminal / chip，其它值回退 chip
+    href: 'Gerber-to-3D.html',          // 点击后跳转的地址
+    target: '_blank'              // 可选：设为 _blank 时在新标签页打开
   }
 ];
 
