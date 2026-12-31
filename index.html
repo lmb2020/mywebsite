@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07100c">
+<title>EENOTES · 电子工程工作台</title>
+<meta name="description" content="EENOTES · 电子工程工作台：网页串口助手、开源硬件项目与电子工程调试笔记。">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap">
+<script src="assets/theme.js"></script>
+<script src="assets/config.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="home">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html" data-site-home aria-label="EENOTES 首页">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+        <path d="M12 6V3M16 6V3M20 6V3M12 29v-3M16 29v-3M20 29v-3M6 12H3M6 16H3M6 20H3M29 12h-3M29 16h-3M29 20h-3" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round" opacity=".8"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name" data-site-brand>EENOTES</span>
+        <span class="brand-sub" data-site-tagline>电子工程工作台</span>
+      </span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a class="nav-link" data-nav="home" href="index.html"><span>首页</span></a>
+      <a class="nav-link" data-nav="tools" href="index.html#tools"><span>工具箱</span></a>
+      <a class="nav-link" data-nav="opensource" href="index.html#opensource"><span>我的开源</span></a>
+      <a class="nav-link" data-nav="notes" href="index.html#notes"><span>调试笔记</span></a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深浅色">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg>
+      </button>
+      <button class="icon-btn" id="themeMore" type="button" aria-label="主题配色" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.2-.9 2.2-2 0-1-.7-1.7-1.6-2.1-.5-.2-.8-.6-.8-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-3.4-4-6.1-9-6.1z"/><circle cx="7.5" cy="11" r="1"/><circle cx="9.5" cy="7" r="1"/><circle cx="14" cy="6.5" r="1"/><circle cx="17" cy="9.5" r="1"/></svg>
+      </button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= 首页 Hero ================= -->
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">EENOTES · 电子工程工作台</span>
+      <h1>记下电路，<br><em>也记下为什么。</em></h1>
+      <p class="lede">EENOTES 电子工程师的随身笔记与工具箱：网页串口助手、开源硬件项目与调试笔记，纯静态页面，打开就能用。</p>
+    </div>
+
+    <div class="hero-art">
+      <span class="art-tag">REV 1.1</span>
+      <div class="board-frame">
+        <svg viewBox="0 0 560 470" role="img" aria-label="EENOTES 电路板示意图：中央 MCU、走线、LED 与串口排针">
+          <defs>
+            <pattern id="dotGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+              <circle cx="1.5" cy="1.5" r="1.2" fill="rgba(160,210,190,.09)"/>
+            </pattern>
+            <linearGradient id="boardFill" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0b1a14"/><stop offset="1" stop-color="#08130e"/>
+            </linearGradient>
+            <linearGradient id="chipFill" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#142a20"/><stop offset="1" stop-color="#0a1812"/>
+            </linearGradient>
+            <linearGradient id="pinFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e2c58b"/><stop offset="1" stop-color="#a8854e"/>
+            </linearGradient>
+            <radialGradient id="ledGlow">
+              <stop offset="0" stop-color="rgba(63,214,164,.38)"/>
+              <stop offset="1" stop-color="rgba(63,214,164,0)"/>
+            </radialGradient>
+          </defs>
+          <rect x="30" y="22" width="500" height="426" rx="26" fill="url(#boardFill)" stroke="rgba(120,200,170,.22)"/>
+          <rect x="44" y="36" width="472" height="398" rx="18" fill="url(#dotGrid)"/>
+          <g fill="#08120e" stroke="rgba(120,200,170,.28)" stroke-width="1.2">
+            <circle cx="66" cy="58" r="9"/><circle cx="494" cy="58" r="9"/>
+            <circle cx="66" cy="412" r="9"/><circle cx="494" cy="412" r="9"/>
+          </g>
+          <g fill="none" stroke="rgba(120,200,170,.18)">
+            <circle cx="66" cy="58" r="3.5"/><circle cx="494" cy="58" r="3.5"/>
+            <circle cx="66" cy="412" r="3.5"/><circle cx="494" cy="412" r="3.5"/>
+          </g>
+
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+            <path d="M210 196H150V120H96" stroke="rgba(224,168,78,.55)"/>
+            <path d="M210 220H126V292H84" stroke="rgba(63,214,164,.45)"/>
+            <path d="M210 244H160V300H120" stroke="rgba(224,168,78,.35)"/>
+            <path d="M358 196H430V128H484" stroke="rgba(63,214,164,.45)"/>
+            <path d="M358 220H452V268H500" stroke="rgba(224,168,78,.4)"/>
+            <path d="M358 268H420V380H486" stroke="rgba(63,214,164,.35)"/>
+            <path d="M264 164V112H206V88" stroke="rgba(224,168,78,.4)"/>
+            <path d="M316 296V350H380V392" stroke="rgba(63,214,164,.35)"/>
+          </g>
+
+          <g fill="none" stroke-linecap="round" stroke-width="2.4">
+            <path class="pulse" d="M210 196H150V120H96" stroke="#e0a84e"/>
+            <path class="pulse pulse-b" d="M358 196H430V128H484" stroke="#3fd6a4"/>
+            <path class="pulse pulse-c" d="M316 296V350H380V392" stroke="#3fd6a4"/>
+          </g>
+
+          <g fill="#08120e" stroke-width="1.6">
+            <circle cx="96" cy="120" r="6" stroke="#e0a84e"/>
+            <circle cx="84" cy="292" r="6" stroke="#3fd6a4"/>
+            <circle cx="120" cy="300" r="5" stroke="#e0a84e"/>
+            <circle cx="484" cy="128" r="6" stroke="#3fd6a4"/>
+            <circle cx="500" cy="268" r="5" stroke="#e0a84e"/>
+            <circle cx="486" cy="380" r="5" stroke="#3fd6a4"/>
+            <circle cx="206" cy="88" r="5" stroke="#e0a84e"/>
+            <circle cx="380" cy="392" r="5" stroke="#3fd6a4"/>
+          </g>
+
+          <g fill="url(#pinFill)" opacity=".85">
+            <rect x="208" y="192" width="14" height="8" rx="2"/>
+            <rect x="208" y="216" width="14" height="8" rx="2"/>
+            <rect x="208" y="240" width="14" height="8" rx="2"/>
+            <rect x="208" y="264" width="14" height="8" rx="2"/>
+            <rect x="358" y="192" width="14" height="8" rx="2"/>
+            <rect x="358" y="216" width="14" height="8" rx="2"/>
+            <rect x="358" y="240" width="14" height="8" rx="2"/>
+            <rect x="358" y="264" width="14" height="8" rx="2"/>
+            <rect x="238" y="162" width="8" height="14" rx="2"/>
+            <rect x="264" y="162" width="8" height="14" rx="2"/>
+            <rect x="290" y="162" width="8" height="14" rx="2"/>
+            <rect x="316" y="162" width="8" height="14" rx="2"/>
+            <rect x="238" y="296" width="8" height="14" rx="2"/>
+            <rect x="264" y="296" width="8" height="14" rx="2"/>
+            <rect x="290" y="296" width="8" height="14" rx="2"/>
+            <rect x="316" y="296" width="8" height="14" rx="2"/>
+          </g>
+
+          <rect x="222" y="176" width="136" height="120" rx="14" fill="url(#chipFill)" stroke="rgba(63,214,164,.55)" stroke-width="1.4"/>
+          <rect x="236" y="190" width="108" height="92" rx="8" fill="none" stroke="rgba(63,214,164,.18)"/>
+          <circle cx="248" cy="183" r="2.5" fill="rgba(224,168,78,.95)"/>
+          <text x="290" y="230" text-anchor="middle" font-size="10" letter-spacing="2.4" fill="#e0a84e">EENOTES</text>
+          <text x="290" y="248" text-anchor="middle" font-size="8" letter-spacing="1.6" fill="rgba(160,200,180,.55)">MCU · REV 1</text>
+          <text x="216" y="170" font-size="8" fill="rgba(160,200,180,.55)">U1</text>
+
+          <circle cx="462" cy="92" r="22" fill="url(#ledGlow)"/>
+          <circle class="led" cx="462" cy="92" r="7" fill="#3fd6a4"/>
+          <circle cx="462" cy="92" r="12" fill="none" stroke="rgba(63,214,164,.35)"/>
+
+          <rect x="68" y="332" width="142" height="64" rx="8" fill="rgba(8,18,13,.82)" stroke="rgba(120,200,170,.22)"/>
+          <g fill="none" stroke="rgba(224,168,78,.7)" stroke-width="1.4">
+            <circle cx="86" cy="354" r="5"/><circle cx="116" cy="354" r="5"/>
+            <circle cx="146" cy="354" r="5"/><circle cx="176" cy="354" r="5"/>
+          </g>
+          <g font-size="7" fill="rgba(160,200,180,.62)" text-anchor="middle">
+            <text x="86" y="378">TX</text><text x="116" y="378">RX</text>
+            <text x="146" y="378">3V3</text><text x="176" y="378">GND</text>
+          </g>
+          <text x="70" y="326" font-size="7" fill="rgba(160,200,180,.42)" letter-spacing="1.4">J1 · UART</text>
+
+          <g font-size="7.5" fill="rgba(160,200,180,.45)">
+            <text x="102" y="110">3V3</text>
+            <text x="90" y="286">GND</text>
+            <text x="490" y="120">TX</text>
+            <text x="492" y="390">RX</text>
+          </g>
+        </svg>
+        <div class="board-caption">
+          <span>Sin(X)/X / REV 1.1</span>
+          <span>FR4 · 4 LAYER · 1.6 mm</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 工具箱 ================= -->
+  <section class="section" id="tools">
+    <div class="section-top">
+      <div class="section-head">
+        <span class="kicker">// 01 · TOOLBOX</span>
+        <h2>实用工具</h2>
+      </div>
+      <div class="track-controls" aria-hidden="true">
+        <button class="track-btn" id="toolsPrev" type="button" aria-label="向左滚动">←</button>
+        <button class="track-btn" id="toolsNext" type="button" aria-label="向右滚动">→</button>
+      </div>
+    </div>
+
+    <div class="filter-row" id="toolFilters" aria-label="工具分类筛选"></div>
+    <div class="tool-track" id="toolTrack"></div>
+  </section>
+
+  <!-- ================= 我的开源 ================= -->
+  <section class="section" id="opensource">
+    <div class="section-top">
+      <div class="section-head">
+        <span class="kicker">// 02 · OPEN SOURCE</span>
+        <h2>我的开源</h2>
+      </div>
+      <div class="track-controls" aria-hidden="true">
+        <button class="track-btn" id="oshPrev" type="button" aria-label="向左滚动">←</button>
+        <button class="track-btn" id="oshNext" type="button" aria-label="向右滚动">→</button>
+      </div>
+    </div>
+    <div class="osh-track" id="oshTrack"></div>
+    <p class="osh-more"><a href="open-source.html">在「我的开源」查看全部 →</a></p>
+  </section>
+
+  <!-- ================= 调试笔记 ================= -->
+  <section class="section" id="notes">
+    <div class="section-head">
+      <span class="kicker">// 03 · FIELD NOTES</span>
+      <h2>调试笔记</h2>
+    </div>
+    <div class="note-grid" id="noteGrid"></div>
+    <div class="note-more-row" id="noteMoreRow" hidden>
+      <button class="btn btn-ghost note-more-btn" id="noteMoreBtn" type="button">查看更多</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="6" y="6" width="20" height="20" rx="5" fill="none" stroke="var(--accent)" stroke-width="1.6" opacity=".85"/>
+        <rect x="12" y="12" width="8" height="8" rx="2" fill="none" stroke="var(--accent-2)" stroke-width="1.7"/>
+      </svg>
+      <span data-site-title>EENOTES · 电子工程工作台</span>
+    </span>
+    <span class="foot-meta">
+      <span data-site-note>纯静态 / 无追踪</span>
+      <span data-site-year>© 2026</span>
+    </span>
+  </div>
+</footer>
+
+<!-- 笔记阅读弹层 -->
+<div class="modal" id="noteModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="1"></div>
+  <article class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+    <button class="modal-close" id="modalClose" type="button" aria-label="关闭笔记">×</button>
+    <div class="note-meta"><span class="note-tag" id="noteTag">电源</span><span id="noteTime">3 MIN</span></div>
+    <h3 id="noteTitle">笔记标题</h3>
+    <div class="modal-body" id="noteBody"></div>
+  </article>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/projects.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/links.js"></script>
+</body>
+</html>
