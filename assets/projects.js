@@ -1,4 +1,9 @@
-/* 我的开源项目数据：新增项目复制一条记录并改字段，字段说明见 README.md 第三节 */
+/* 我的开源项目数据：支持两种写法（字段说明见 README.md 第三节）
+   1）完整手写：{ url, title, desc, tags, license, updated, views }
+   2）只写链接自动抓取：{ url: 'https://oshwhub.com/你的账号/工程地址' }
+      - 页面读取 scripts/fetch-projects.js 生成的 assets/projects-cache.json
+      - Cloudflare Pages 部署时还会请求 /api/oshwhub 实时补全
+*/
 
 const OSH_PROJECTS = [
   {

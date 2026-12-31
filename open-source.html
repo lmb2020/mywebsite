@@ -76,9 +76,13 @@
   <div class="osh-help">
     <div class="osh-help-main">
       <strong>新增一个开源项目</strong>
-      <p>打开 <code>assets/projects.js</code>，在数组里加一条记录即可（标题、简介、标签、协议都保存在本地，不依赖抓取接口）：</p>
-      <pre><code>{ url: 'https://oshwhub.com/hnant/your-project', title: '项目名', desc: '一句话简介', tags: ['标签'], license: 'MIT' }</code></pre>
-      <p>保存后首页「我的开源」和本页会同步更新，纯静态托管（GitHub Pages / Cloudflare Pages）都能直接显示。</p>
+      <p>打开 <code>assets/projects.js</code>，在数组里加一条记录。<strong>手写完整字段</strong>和<strong>只写链接自动抓取</strong>两种方式都支持：</p>
+      <pre><code>// 方式一：手动填写（最稳定，推荐）
+{ url: 'https://oshwhub.com/hnant/your-project', title: '项目名', desc: '一句话简介', tags: ['标签'], license: 'MIT' }
+
+// 方式二：只写链接，标题/简介/标签/协议自动补全
+{ url: 'https://oshwhub.com/hnant/your-project' }</code></pre>
+      <p>自动抓取由 <code>scripts/fetch-projects.js</code> 生成 <code>assets/projects-cache.json</code>（GitHub Actions 每周自动更新）；Cloudflare Pages 部署还会通过 <code>/api/oshwhub</code> 实时补全。手动填写的字段始终优先。</p>
     </div>
     <div class="osh-help-side">
       <span class="osh-help-label">当前数据源</span>

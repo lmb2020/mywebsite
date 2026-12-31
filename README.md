@@ -9,20 +9,25 @@
 
 ```text
 mywebsite-main/
-├── index.html              首页（工具箱 / 我的开源 / 调试笔记）
-├── open-source.html        我的开源完整列表
-├── serial.html             网页串口助手（独立工具页）
-├── Gerber-to-3D.html       Gerber to 3D 工具页
-├── tool-converter.html     网页源码转换器：把外部工具页转成 EENOTES 风格
+├── index.html                    首页（工具箱 / 我的开源 / 调试笔记）
+├── open-source.html              我的开源完整列表
+├── serial.html                   网页串口助手（独立工具页）
+├── Gerber-to-3D.html             Gerber to 3D 工具页
+├── tool-converter.html           网页源码转换器：把外部工具页转成 EENOTES 风格
 ├── assets/
-│   ├── config.js           全站文案统一配置（品牌名、副标题、页脚说明、年份）
-│   ├── data.js             首页【实用工具】与【调试笔记】数据
-│   ├── projects.js         【我的开源】项目数据
-│   ├── links.js            页脚【找到我】【友情链接】数据
-│   ├── app.js              首页交互、卡片渲染、笔记弹窗、主题面板
-│   ├── theme.js            深 / 浅色与主题色切换
-│   ├── style.css           全站共享样式
-│   └── pcb-bg.svg          PCB 电路板风格背景
+│   ├── config.js                 全站文案统一配置（品牌名、副标题、页脚说明、年份）
+│   ├── data.js                   首页【实用工具】与【调试笔记】数据
+│   ├── projects.js               【我的开源】项目数据（手动填写 / 只写链接）
+│   ├── projects-cache.json       开源项目自动抓取缓存（由脚本生成，可提交到仓库）
+│   ├── links.js                  页脚【找到我】【友情链接】数据
+│   ├── app.js                    首页交互、卡片渲染、笔记弹窗、开源混合加载、图标
+│   ├── theme.js                  深 / 浅色与主题色切换
+│   ├── style.css                 全站共享样式
+│   └── pcb-bg.jpg                真实 PCB 电路板摄影背景
+├── functions/api/oshwhub.js      Cloudflare Pages Function：实时抓取单个工程信息
+├── scripts/fetch-projects.js     Node 脚本：批量抓取 projects.js 里的链接生成缓存
+├── .github/workflows/
+│   └── update-projects-cache.yml GitHub Actions：定时运行上面的抓取脚本
 └── README.md
 ```
 
@@ -72,11 +77,11 @@ window.SITE_CONFIG = {
 ```js
 const TOOLS = [
   {
-    id: 'serial',                 // 唯一标识，用于筛选与卡片 key
+    id: 'serial',                 // 工具唯一标识（不参与页面跳转，详见下方说明）
     title: '网页串口助手',         // 卡片标题
     desc: '一句话介绍工具用途。',   // 卡片简介
     cat: '串口调试',              // 分类；首页筛选按钮按它自动生成
-    icon: 'terminal',             // 图标：支持 terminal / chip，其它值回退 chip
+    icon: 'terminal',             // 图标：见下方「工具图标列表」；未匹配任意名字时自动回退 chip
     href: 'serial.html',          // 点击后跳转的地址
     target: '_blank'              // 可选：设为 _blank 时在新标签页打开
   }
@@ -90,13 +95,60 @@ const TOOLS = [
 3. 在 `TOOLS` 中增加一条记录，`href` 写对应文件名。
 4. 只有 1 个工具时首页不显示分类筛选；工具超过 1 个后分类筛选自动出现。
 
-> 注意：`target: '_blank'` 只作用于工具卡片上的链接。如果要在当前页打开，删掉这一行即可。
+> `target: '_blank'` 只作用于工具卡片上的链接；不在当前页打开就删掉这一行。
+
+### `id` 字段是干什么的？
+
+`id` 是你给这个工具起的**稳定英文短名（slug）**，不是文件名，也不是图标名：
+
+- 文件名/跳转地址看 `href`（如 `serial.html`），图标看 `icon`（如 `terminal`）。
+- `id` 会渲染到卡片上的 `data-tool-id="serial"` 属性，方便以后做锚点定位、单独样式、统计或脚本查找。
+- 目前页面渲染不强制依赖 `id`，但**建议每个工具都写且保持唯一**，用小写字母/数字/短横线（如 `serial`、`resistor-color`、`pcb-width`），后续扩展功能时不用再补。
+- 如果暂时不想写也可以省略，但不要和别的工具重复。
+
+### 工具图标列表
+
+`assets/app.js` 的 `ICONS` 全部为内置 SVG，离线可用；未填写或写错会自动回退 `chip`。
+
+| 图标 key | 适用场景 |
+| --- | --- |
+| `terminal` / `serial` / `uart` | 串口助手、命令行、终端类 |
+| `chip` | 芯片、MCU、默认兜底图标 |
+| `resistor` / `resistance` | 电阻、色环、阻值计算 |
+| `capacitor` / `cap` | 电容、标码识别 |
+| `diode` | 二极管、整流、钳位 |
+| `inductor` | 电感、磁珠、滤波 |
+| `transistor` / `bjt` | 三极管、开关管、MOS 驱动 |
+| `opamp` / `amplifier` / `amp` | 运放、功放、模拟放大电路 |
+| `logic` / `gate` / `digital` | 逻辑门、数字电路、组合逻辑 |
+| `memory` / `flash` / `eeprom` | 存储芯片、Flash、EEPROM |
+| `connector` / `header` / `gpio` / `pin` | 排针、端子、GPIO 引脚 |
+| `sensor` | 传感器、采集模块 |
+| `led` / `light` | LED、指示灯、照明 |
+| `motor` / `driver` / `motorDriver` | 电机、驱动电路 |
+| `wireless` / `wifi` / `rf` / `antenna` / `bluetooth` | 无线、射频、天线、蓝牙 |
+| `temperature` / `temp` / `thermometer` | 温度、温湿度、热敏 |
+| `fuse` / `protection` | 保险丝、过流/过压保护 |
+| `usb` / `typeC` / `type_c` | USB、Type-C、接口供电 |
+| `oscilloscope` / `scope` | 示波器、波形测量 |
+| `waveform` / `signal` | 信号发生器、PWM、频率 |
+| `multimeter` / `meter` | 万用表、电压/电流/通断测量 |
+| `calculator` / `calc` / `unit` / `formula` | 计算器、单位换算、公式工具 |
+| `converter` / `convert` | 格式转换、编码转换、进制转换 |
+| `pcb` / `trace` | PCB 走线、线宽、铜厚、封装设计 |
+| `power` / `voltage` / `supply` / `regulator` / `buck` / `boost` / `ldo` | 电源、电压、功耗、稳压、负载计算 |
+| `battery` / `charger` | 电池、充放电、续航估算 |
+| `code` | 代码生成、脚本工具 |
+
+新增图标：在 `assets/app.js` 的 `ICONS` 对象里添加一条 24×24 SVG，再在下方别名区按需补充别名即可。
 
 ---
 
 ## 三、新增【我的开源】
 
-数据在 `assets/projects.js` 的 `OSH_PROJECTS` 数组里，复制一条改字段即可：
+数据在 `assets/projects.js` 的 `OSH_PROJECTS` 数组里。支持**手动填写**和**只写链接自动抓取**两种方式，可混用：
+
+### 方式一：手动填写（最稳定，字段优先）
 
 ```js
 const OSH_PROJECTS = [
@@ -113,9 +165,38 @@ const OSH_PROJECTS = [
 ];
 ```
 
-- 首页【我的开源】横向滑动展示全部项目；`open-source.html` 展示完整列表和统计（项目数、标签数、协议数）。
-- 项目完全由本地 `projects.js` 驱动，不依赖任何爬虫或在线接口，GitHub Pages / Cloudflare Pages 都能正常显示。
-- 首页横向轨道展示全部项目（可左右滑动），「在『我的开源』查看全部」进入 `open-source.html` 查看完整列表与统计。
+### 方式二：只写链接（自动抓取）
+
+```js
+const OSH_PROJECTS = [
+  {
+    url: 'https://oshwhub.com/hnant/your-project'
+  }
+];
+```
+
+页面会按以下顺序补全缺失的标题/简介/标签/协议等字段：
+
+1. 先用你在 `projects.js` 里手写的字段（手动字段永远优先，可只覆盖部分字段）。
+2. 读取 `assets/projects-cache.json`（`scripts/fetch-projects.js` 生成，可提交到仓库）。
+3. 再请求 `/api/oshwhub?url=...`（仅 Cloudflare Pages 的 Functions 生效，失败会静默跳过）。
+4. 抓到的结果同时缓存到浏览器 `localStorage`，下次直接显示。
+
+**如何更新缓存：**
+
+- 本地运行（Node.js 18+，无需安装依赖）：
+  ```powershell
+  node scripts/fetch-projects.js
+  ```
+  会重新生成 `assets/projects-cache.json`。
+- 已上传 GitHub：仓库里的 `.github/workflows/update-projects-cache.yml` 会每周一自动运行，也会在 `assets/projects.js` 或脚本变更时自动运行；也可以在仓库的 **Actions → Update open-source cache → Run workflow** 手动触发。首次使用需在 **Settings → Actions → General → Workflow permissions** 勾选 **Read and write permissions**，否则 Action 无法提交缓存。
+- 部署在 Cloudflare Pages：即使缓存还没更新，页面也会尝试通过 `functions/api/oshwhub.js` 实时抓取。
+- 注意：嘉立创个人主页的项目列表是 JS 动态加载的，脚本不会自动发现主页里的全部项目；请在 `assets/projects.js` 中列出要展示的工程链接（最少只写 `url`）。
+
+其他说明：
+
+- 首页【我的开源】横向滑动展示；「查看更多」进入 `open-source.html` 查看完整列表和统计（项目数、标签数、协议数）。
+- 不要把 `url` 写到 `oshwhub.com` 以外的域名，接口只允许嘉立创开源广场链接。
 
 ---
 
@@ -240,12 +321,66 @@ npx serve .
 
 浏览器访问 `http://localhost:8080`。
 
-部署到 GitHub Pages / Cloudflare Pages 时，只需要上传项目根目录这些静态文件（不需要 `functions`、不需要构建命令）。  
-**每次更新上传后，如果页面没变化，按 `Ctrl + F5` 强制刷新缓存，或开无痕窗口确认。**
+### GitHub Pages
+
+- 只需要上传项目根目录这些静态文件；`functions/` 不会在 GitHub Pages 上运行（`/api/oshwhub` 会 404，前端会静默跳过，不影响手写项目和缓存）。
+- 开源项目自动抓取依赖 `assets/projects-cache.json`，由 GitHub Actions 定时运行脚本更新并提交；记得打开 Actions 写权限（见第三节）。
+- 更新后若页面没变化，按 `Ctrl + F5` 强制刷新缓存，或开无痕窗口确认。
+
+### Cloudflare Pages
+
+- 上传整个项目根目录，构建命令留空即可。
+- `functions/api/oshwhub.js` 会自动成为 Pages Function，可通过 `https://你的域名/api/oshwhub?url=...` 实时抓取。
 
 ---
 
-## 九、常见维护提醒
+## 九、如何用本地修改覆盖已上传的 GitHub 仓库
+
+假设你的 GitHub 仓库里已经是旧版 EENOTES，本地最新版在 `mywebsite-main` 文件夹。
+
+### 方法 A：网页端直接上传（文件少、最快）
+
+1. 打开 GitHub 仓库主页，点 **Code → Upload files**（或用 **Add file → Upload files**）。
+2. 先把本地 `mywebsite-main` 里面的内容全选（**进入 `mywebsite-main` 文件夹内再全选**，不要连外层文件夹一起拖），拖进 GitHub 上传区。
+3. GitHub 会自动覆盖同名文件；提交说明填好后点 **Commit changes**。
+4. 如果有删除/重命名的文件，网页端不会自动删除旧文件，需要在仓库里手动删除对应旧文件（例如旧的 `assets/pcb-bg.svg`）。
+
+### 方法 B：GitHub Desktop（推荐，不想敲命令）
+
+1. 安装并登录 GitHub Desktop，点 **File → Clone repository**，选择你的 EENOTES 仓库克隆到本地。
+2. 打开克隆下来的文件夹，把 `mywebsite-main` **里面的内容**复制进去，选择「替换/覆盖同名文件」。
+3. 回到 GitHub Desktop，左侧会列出所有变更；在左下角 Summary 填 `更新站点：图标扩展与开源缓存`，点 **Commit to main**。
+4. 点右上角 **Push origin** 推送，GitHub Pages 稍等 1–2 分钟会自动重新发布。
+
+### 方法 C：Git 命令行（最稳，适合作者长期维护）
+
+在本地已有仓库目录里执行：
+
+```powershell
+# 如果还没克隆，先克隆
+git clone https://github.com/你的用户名/仓库名.git
+
+cd 仓库名
+
+# 把 mywebsite-main 里的改动复制进当前仓库根目录（保留 assets / scripts / functions / .github 的目录结构）
+
+git status                 # 确认变更文件
+git add -A
+git commit -m "更新站点：图标扩展与开源缓存"
+git pull --rebase          # 同步远端，减少冲突
+git push origin main       # 如果你的默认分支叫 master，改成 master
+```
+
+要点：
+
+- 覆盖时保持目录结构一致，特别是隐藏目录 `.github/workflows/` 也要一起复制，否则 Actions 不会生效。
+- 如果仓库默认分支不是 `main`，用 `git branch --show-current` 确认后替换 `main`。
+- 推送完成后去 GitHub 仓库 **Actions** 看 `Update open-source cache` 是否成功；首次在 **Settings → Actions → General → Workflow permissions** 勾选 **Read and write permissions**。
+- 刷新线上页面用 `Ctrl + F5`，确认拿到的是最新文件。
+
+---
+
+## 十、常见维护提醒
 
 - 改完 `data.js` / `projects.js` / `links.js` 后刷新首页，确认控制台没有报错。
 - 工具卡片在新标签页打开：在对应 `TOOLS` 项写 `target: '_blank'`；子页面顶部 Logo 回首页不写 `target`，保持当前页跳转。

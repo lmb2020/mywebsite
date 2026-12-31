@@ -1,0 +1,49 @@
+{
+  "updatedAt": "2026-12-31T15:14:31.927Z",
+  "projects": {
+    "https://oshwhub.com/hnant/a-desktop-temperature-and-humidity-detector-based-on-stm32": {
+      "url": "https://oshwhub.com/hnant/a-desktop-temperature-and-humidity-detector-based-on-stm32",
+      "title": "#第九届立创电赛#一个基于STM32的桌面温湿度检测仪",
+      "desc": "一个基于STM32的桌面温湿度检测仪",
+      "tags": [
+        "32位单片机"
+      ],
+      "license": "LGPL 3.0",
+      "updated": "2024-08-19",
+      "views": "972",
+      "author": "hnant",
+      "cover": "",
+      "source": "oshwhub"
+    },
+    "https://oshwhub.com/hnant/project_ztrvorab": {
+      "url": "https://oshwhub.com/hnant/project_ztrvorab",
+      "title": "#第11届立创电赛#基于沁恒CH570Q无线串口工具",
+      "desc": "基于沁恒CH570Q无线串口工具，包含发送端和接收端",
+      "tags": [
+        "串口工具",
+        "立创大赛",
+        "DIY设计"
+      ],
+      "license": "CC BY-NC 4.0",
+      "updated": "2026-10-15",
+      "views": "253",
+      "author": "hnant",
+      "cover": "",
+      "source": "oshwhub"
+    },
+    "https://oshwhub.com/hnant/digital-simple-oscilloscope-based-on-gd32e203": {
+      "url": "https://oshwhub.com/hnant/digital-simple-oscilloscope-based-on-gd32e203",
+      "title": "#训练营#基于GD32E230的数字简易示波器",
+      "desc": "一个适合0基础同学的开源小项目--基于GD32/STM32的数字简易示波器。 本项目基于GD32/STM32，从原理图，到Layout，再到代码实现，立创EDA都提供了完整的资料和教学视频以及答疑群。",
+      "tags": [
+        "32位单片机"
+      ],
+      "license": "GPL 3.0",
+      "updated": "2024-04-03",
+      "views": "407",
+      "author": "hnant",
+      "cover": "",
+      "source": "oshwhub"
+    }
+  }
+}
